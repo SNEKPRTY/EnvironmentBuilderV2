@@ -1,0 +1,9 @@
+{
+  "name":"sector-authoring",
+  "version":"1.0.0",
+  "private":true,
+  "type":"module",
+  "scripts":{"test":"node --test tests/*.test.ts","check":"tsc --noEmit"},
+  "dependencies":{"@shapeshift-labs/ink-studio":"git+https://github.com/siliconjungle/shapeshift-labs-ink-studio.git#160d39bcac8611aa61f26c2be9791e5748462cb0"},
+  "devDependencies":{"typescript":"^5.9.3","@types/node":"^24.0.0","esbuild":"^0.27.0"}
+}
