@@ -24,7 +24,7 @@ interface Opening extends Span {
   piece?: string
 }
 export interface Portal extends Opening { bottom: number, top: number }
-export interface Wall extends Span { sector: string, portal?: string }
+export interface Wall extends Span { sector: string, portal?: string, above?: string[] }
 export interface Piece {
   id: string
   region: string
@@ -41,6 +41,7 @@ export interface Plan {
   seed: number
   start: string
   required: string[]
+  backdrops?: Region[]
   sectors: Sector[]
   portals: Opening[]
   pieces: Piece[]
@@ -180,10 +181,13 @@ function wallsFor(sectors: Sector[], portals: Portal[]) {
       for (let j=1; j<points.length; j++) {
         const p = points[j-1], q = points[j]
         if (dist(p,q) < eps) continue
-        const links = openings.filter(l => on(p,l.a,l.b) && on(q,l.a,l.b))
-        if (links.length > 1) throw new Error(s.id + ' separate overlapping openings near ' + links[0].id)
+        const links = openings.filter(l => on(p,l.a,l.b) && on(q,l.a,l.b)).sort((a,b) => a.bottom-b.bottom)
+        if (links.some((link,i) => i>0 && link.bottom<links[i-1].top)) {
+          throw new Error(s.id + ' separate overlapping openings near ' + links[0].id)
+        }
         const wall: Wall = {id:s.id+'-w'+i+'-'+part++, sector:s.id, a:p, b:q}
         if (links.length) wall.portal = links[0].id
+        if (links.length>1) wall.above = links.slice(1).map(link=>link.id)
         walls.push(wall)
       }
     })
@@ -260,7 +264,13 @@ export function compileBlock(source: Plan): Block {
   for (const s of sectors) checkGeometry(s)
   checkOverlaps(sectors)
   const pieces = ordered(plan.pieces)
-  const regions = regionsFor(sectors,pieces)
+  for (const r of plan.backdrops ?? []) {
+    if (!r.bounds.every(Number.isFinite) || r.bounds.length !== 6 ||
+        r.bounds.slice(0,3).some((n,k)=>n>=r.bounds[k+3]) || r.dependencies.length) {
+      throw new Error(r.id + ' requires valid backdrop bounds and no support dependencies')
+    }
+  }
+  const regions = ordered([...regionsFor(sectors,pieces),...plan.backdrops ?? []])
   for (const part of pieces) {
     if (part.kind === 'panel' || part.kind === 'partition') part.cells = partition(part,plan.seed)
   }

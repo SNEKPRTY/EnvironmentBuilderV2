@@ -50,6 +50,12 @@ export function queens({ front = 4, groceryFloor = 0.12, awningDepth = 1.6, seed
   connect('sidewalk','laundry',[5.2,front],[6.8,front],{kind:'door',height:2.28,piece:'door-laundry'})
   connect('sidewalk','grocery',[-8,front],[-5.5,front],{id:'display-grocery',kind:'window',sill:0.63,height:1.65,piece:'panel'})
   connect('west','grocery',[-10,5],[-10,8],{kind:'window',sill:0.63,height:1.65})
+  for (const [x,X] of [[2.45,4.86],[7.22,11.55]]) {
+    connect('sidewalk','laundry',[x,front],[X,front],{id:'laundry-window-'+Math.round(x*100),kind:'window',sill:0.63,height:1.65})
+  }
+  for (const [x,X] of [[-8.8,-7.2],[-5.8,-4.2],[-2.8,-1.2]]) {
+    connect('sidewalk','apartment',[x,front],[X,front],{id:'apartment-window-'+Math.round(-x*10),kind:'window',sill:0.8,height:1.74})
+  }
   connect('sidewalk','vestibule',[0,front],[2,front],{height:2.6})
   let prior = 'vestibule'
   const rise = 3.2/16, tread = (10-front-0.4)/16
@@ -91,5 +97,6 @@ export function queens({ front = 4, groceryFloor = 0.12, awningDepth = 1.6, seed
   solid('counter','apartment',[-9.7,3.2,11,-4,4.2,11.7],'wood')
 
   return { version:'1.0', id:'orchard-block', seed, sectors, portals, pieces, start:'street',
+    backdrops:[{id:'horizon',bounds:[-35,-0.5,-18,60,19,46],dependencies:[]}],
     required:['grocery','laundry','apartment','west','east','rear','passage','courtyard'] }
 }

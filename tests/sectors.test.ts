@@ -84,3 +84,22 @@ test('supports sloped courtyards and enclosed holes, rejects an orphan opening a
   plan.pieces = plan.pieces.filter(p => p.id !== 'door-grocery')
   assert.throws(() => compileBlock(plan), /door-grocery/)
 })
+
+test('shared facade retains distinct ground and upper glazing at the same XZ', () => {
+  const block = compileBlock(queens())
+  const windows = block.portals.filter(p => p.kind==='window')
+  assert.equal(windows.filter(p => p.to==='apartment').length,3)
+  assert.equal(windows.filter(p => p.to==='laundry').length,2)
+  const pane = windows.find(p=>p.to==='apartment' && p.a[0]===-8.8)!
+  assert.equal(pane.bottom,4)
+  assert.equal(pane.top,5.74)
+  const overlap = block.walls.find(w => w.sector==='sidewalk' && w.portal==='display-grocery' && w.above?.includes(pane.id))
+  assert.ok(overlap)
+})
+
+test('a visual backdrop has addressable bounds and contributes no physical sectors', () => {
+  const block = compileBlock(queens())
+  const region = block.regions.find(r => r.id === 'horizon')
+  assert.deepEqual(region?.bounds,[-35,-0.5,-18,60,19,46])
+  assert.ok(!block.sectors.some(s=>s.region==='horizon'))
+})
