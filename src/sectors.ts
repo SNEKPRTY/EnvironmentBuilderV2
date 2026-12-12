@@ -146,6 +146,43 @@ function ordered<T extends { id:string }>(table: T[]) {
   return table.sort((a,b) => a.id < b.id ? -1 : 1)
 }
 
+// The portable player moves an axis-aligned door 0.85 m along +X. Validate
+// both the closed slab and its swept volume before publishing the route.
+function checkPart(link: Portal, source: Sector, target: Sector, parts: Map<string,Piece>) {
+  const { a, b, kind, piece, bottom, top } = link
+  if (piece === undefined) {
+    if (kind === 'door' || kind === 'partition') throw new Error(link.id + ' requires a linked ' + kind)
+    return
+  }
+  const part = parts.get(piece)
+  const name = link.id + ' part ' + piece
+  if (!part) throw new Error(name + ' is missing')
+  const expected = kind === 'window' ? 'panel' : kind
+  if (part.kind !== expected || (part.region !== source.region && part.region !== target.region)) {
+    throw new Error(name + ' needs a matching ' + expected + ' in an adjoining region')
+  }
+  const [x,y,z,X,Y,Z] = part.bounds
+  const near = (u:number,v:number) => Math.abs(u-v)<=eps
+  const alongX = near(a[1],b[1]) && near(z+Z,2*a[1]) && near(x,Math.min(a[0],b[0])) && near(X,Math.max(a[0],b[0]))
+  const alongZ = near(a[0],b[0]) && near(x+X,2*a[0]) && near(z,Math.min(a[1],b[1])) && near(Z,Math.max(a[1],b[1]))
+  if (!(alongX || alongZ) || !near(y,bottom) || !near(Y,top)) {
+    throw new Error(name + ' must match the opening span, wall plane and height')
+  }
+  if (kind !== 'door') return
+  const end = X+0.85
+  if (!alongX || ![source,target].every(s => spans(s.loop).some(edge =>
+    on(a,edge.a,edge.b) && on(b,edge.a,edge.b) && on([end,a[1]],edge.a,edge.b)))) {
+    throw new Error(name + ' needs 0.85 m sliding clearance along the shared +X wall')
+  }
+  for (const other of parts.values()) {
+    if (other===part) continue
+    const [u,v,w,U,V,W] = other.bounds
+    if (u<end-eps && U>x+eps && v<Y-eps && V>y+eps && w<Z-eps && W>z+eps) {
+      throw new Error(name + ' slide is blocked by ' + other.id)
+    }
+  }
+}
+
 function makePortal(link: Opening, sectors: Map<string,Sector>, parts: Map<string,Piece>): Portal {
   const {a,b,from,to,kind} = link
   const fail = (message: string): never => { throw new Error(link.id + ' ' + from + ' to ' + to + ' ' + message) }
@@ -155,7 +192,6 @@ function makePortal(link: Opening, sectors: Map<string,Sector>, parts: Map<strin
   for (const s of [source,target]) {
     if (!spans(s.loop).some(edge => on(a,edge.a,edge.b) && on(b,edge.a,edge.b))) fail('align endpoints to a shared wall')
   }
-  if (link.piece && !parts.has(link.piece)) fail('missing part ' + link.piece)
   const heights = [floor(source,a),floor(source,b),floor(target,a),floor(target,b)]
   const bottom = Math.max(...heights) + (link.sill ?? 0)
   const lintel = Math.min(source.ceiling,target.ceiling)
@@ -164,7 +200,9 @@ function makePortal(link: Opening, sectors: Map<string,Sector>, parts: Map<strin
   if (kind !== 'window' && (top-bottom < 2-eps || bottom-Math.min(...heights) > 0.22+eps)) {
     fail('adjust step to 0.22 m or less and head clearance to at least 2 m')
   }
-  return { ...link, bottom, top }
+  const portal = { ...link, bottom, top }
+  checkPart(portal,source,target,parts)
+  return portal
 }
 
 // Split at adjacent sectors and opening ends, retaining a directed wall in
@@ -279,6 +317,11 @@ export function compileBlock(source: Plan): Block {
   const portals = ordered(plan.portals).map(link => makePortal(link,byId,parts))
   const walls = wallsFor(sectors,portals)
   const routes = paths(plan,portals)
+  for (const part of pieces) {
+    if (['door','panel','partition'].includes(part.kind) && portals.filter(p=>p.piece===part.id).length!==1) {
+      throw new Error(part.id + ' in ' + part.region + ' must belong to exactly one opening')
+    }
+  }
   const data = { version:plan.version, id:plan.id, seed:plan.seed, sectors, pieces, portals, walls, routes, regions }
   return { ...data, revision:createHash('sha256').update(JSON.stringify(data)).digest('hex') }
 }

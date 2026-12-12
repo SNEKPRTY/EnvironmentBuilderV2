@@ -111,3 +111,45 @@ test('street furniture stays outside the clear encounter space', () => {
     assert.ok(prop && prop.region==='sidewalk' && Math.abs(prop.bounds[0])>=3)
   }
 })
+
+test('a physical opening needs the correct part fitted to its actual span and height', () => {
+  for (const [id,change] of [
+    ['door-grocery', (p:Plan) => {
+      const door=p.pieces.find(s=>s.id==='door-grocery')!
+      door.bounds[0]=-4.8
+      door.bounds[3]=-3.2
+    }],
+    ['panel', (p:Plan) => { p.pieces.find(s=>s.id==='panel')!.bounds[1]+=0.25 }],
+    ['partition', (p:Plan) => { p.pieces.find(s=>s.id==='partition')!.bounds[4]-=0.5 }],
+    ['panel', (p:Plan) => { p.pieces.find(s=>s.id==='panel')!.bounds[2]=4.02 }],
+    ['panel', (p:Plan) => { delete p.portals.find(s=>s.piece==='panel')!.piece }],
+    ['door-laundry', (p:Plan) => { p.pieces.find(s=>s.id==='door-laundry')!.kind='partition' }],
+    ['sidewalk-passage', (p:Plan) => { delete p.portals.find(s=>s.piece==='partition')!.piece }],
+    ['sidewalk-grocery', (p:Plan) => { delete p.portals.find(s=>s.piece==='door-grocery')!.piece }],
+  ] as const) {
+    const plan = queens()
+    change(plan)
+    assert.throws(()=>compileBlock(plan),new RegExp(id))
+  }
+})
+
+test('the supported door slide needs an X-aligned opening and clearance for its full travel', () => {
+  const side = queens()
+  const door = side.portals.find(p=>p.piece==='door-grocery')!
+  Object.assign(door,{from:'west',a:[-10,9],b:[-10,10.6]})
+  side.pieces.find(p=>p.id==='door-grocery')!.bounds=[-10.04,0.12,9,-9.96,2.4,10.6]
+  assert.throws(()=>compileBlock(side),/door-grocery/)
+  const corner = queens()
+  Object.assign(corner.portals.find(p=>p.piece==='door-grocery')!,{a:[-2,4],b:[-0.4,4]})
+  corner.pieces.find(p=>p.id==='door-grocery')!.bounds=[-2,0.12,3.96,-0.4,2.4,4.04]
+  assert.throws(()=>compileBlock(corner),/door-grocery.*clearance/)
+  const blocked = queens()
+  blocked.pieces.push({id:'post',kind:'solid',region:'grocery',material:'wood',bounds:[-1.6,0,3.9,-1.4,2,4.1]})
+  assert.throws(()=>compileBlock(blocked),/door-grocery.*post/)
+  const reversed = queens()
+  const link = reversed.portals.find(p=>p.piece==='door-grocery')!
+  const start=link.a
+  link.a=link.b
+  link.b=start
+  assert.doesNotThrow(()=>compileBlock(reversed))
+})
