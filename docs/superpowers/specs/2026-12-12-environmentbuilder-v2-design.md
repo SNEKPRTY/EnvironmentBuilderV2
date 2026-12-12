@@ -6,7 +6,7 @@
 
 An author moves a wall in a BUILD-inspired map, raises the shop floor, changes the depth of an awning and rebuilds. The doorway, step, awning brackets, light spill and sidewalk clearance all agree. A placed grocery display remains attached to its chosen wall. A character can walk from under the elevated train into the store, climb to an apartment and look back out at the same street. A damaged section can open a route. On returning later the player finds that route and the marks left behind.
 
-The deliverable is the refactored environment authoring tool, its read-only map and 3D viewer, a tested full block, procedural generation and damage recipes, and portable output for an independent player. FigureBuilder V2 comes first. The Framework loader, streaming and integrated film follow in spec 3. All three specs will be reviewed together before implementation.
+The deliverable is the refactored environment authoring tool, its read-only map and 3D viewer, a tested full block, procedural generation and damage recipes, and portable output for an independent player. FigureBuilder V2 comes first. The Framework loader, streaming, rendering and integrated live scene follow in spec 3. All three specs will be reviewed together before implementation.
 
 ### Owner decisions
 
@@ -85,7 +85,7 @@ Use the same scale and layout rules for both families with separate material, pr
 
 ## Interaction, damage and continuity
 
-**Ownership.** Define mechanics in portable game data with a deterministic evaluator. The builder's test host exercises that data locally. A game can run the same behavior with the private tools absent. The game owns authoritative time, changes to the world, persistence and gameplay events. Rendering consumes a committed revision. No state transition depends on which camera or detail level happens to be active.
+**Ownership.** Define mechanics in portable game data for the independently distributable game-side player. The builder's test host exercises that data locally. A game can run the same behavior with the private tools absent. The game owns authoritative time, changes to the world, persistence and gameplay events. Rendering consumes a committed revision. No state transition depends on which camera or detail level happens to be active.
 
 ### Physical queries and linked parts
 
@@ -118,12 +118,12 @@ Reuse the 60 Hz simulation clock, rational shot timing and 24 fps delivery conve
 | Artifact or behavior | EnvironmentBuilder owns | Game owns | AutomataFramework owns |
 |---|---|---|---|
 | Blockout and style | Editable sectors, kits, SDF solids, procedural rules, artist overrides and private catalogs | Choice of released environment and presentation | No map editor or knowledge of the generator |
-| Draw data | Bake splats and variants with stable IDs, transforms, bounds, dependencies, detail tiers and hashes | Pick time, camera, visible state and game-driven updates | General loader, resource lifetime, streaming, generic updates and drawing interface |
+| Draw data | Bake splats and variants with stable IDs, transforms, bounds, dependencies, detail tiers and hashes | Pick time, camera, visible state and game-driven updates | General loader, resource lifetime, streaming, generic updates and splat rendering |
 | World behavior | Define connections, pivots, breakable regions, material responses, support and collision data | Evaluate interactions, query the world, resolve routes and record changes | Generic resources and spatial operations independent of place or game |
 | Return visit | Supply reproducible base content and stable references for changes | Save and reconcile gameplay deltas, marks and events | Restore required data, apply supplied updates and retire obsolete resources without flicker |
 | Publication | Export only selected, cleared assets and portable definitions | Own game-specific content rules | Validate technical compatibility for any producer |
 
-**Phase 1 dependency.** Reuse the character fixture's coordinate system, clock, sampled poses, sockets, ground query shape, event IDs, light convention, shared-depth presentation and independent test player. Phase 2 supplies sector compilation, world queries, linked state and damage evaluation to the game layer. Test complete, preloaded buffers in that player. Keep the production loader in Phase 3. If a required contract is missing, record the gap against its owner and use an explicit test fixture for independent checks. A fixture cannot establish integration success.
+**Phase 1 dependency.** Reuse the character fixture's coordinate system, clock, sampled poses, sockets, ground query shape, event IDs, light convention, shared-depth presentation and independent test player. Phase 2 supplies sector compilation, world queries, linked state and damage evaluation to the game layer. Test complete, preloaded buffers in that player. Keep production loading, runtime streaming and splat drawing in AutomataFramework in Phase 3. The spike will run automatically, with no player-controlled traversal. Prove streaming and persistence with an automated route. If a required contract is missing, record the gap against its owner and use an explicit test fixture for independent checks. A fixture cannot establish integration success.
 
 Emit a complete local package with addressable regions, including shared assets, dependencies, cross-boundary owners, bounds, byte sizes and content hashes. Support independent retrieval of a region without embedding a loading policy. A region need not be a sector. A storefront and its interior can be separate, while a train span can cross several sectors. Resolve references by ID. A clean consumer must read representative output using the common contract, with no call to a builder. Authoring-time incremental rebuilds and offline choice of detail tiers stay here. Fetch priority, working set limits, cancellation, cache replacement, loading ahead of travel, worker scheduling for runtime reads and residency diagnostics all stay in AutomataFramework.
 
