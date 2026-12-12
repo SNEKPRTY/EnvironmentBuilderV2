@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { World } from '@portable-scene/player'
+
+const run = (...args:string[]) => spawnSync(process.execPath,args,{encoding:'utf8'})
+
+test('preloads a verified block, records host revisions, and exports only the linked scene', t => {
+  const tmp = mkdtempSync(join(tmpdir(),'block-viewer-'))
+  t.after(()=>rmSync(tmp,{recursive:true,force:true}))
+  const block=join(tmp,'source'), out=join(tmp,'viewer')
+  const result=run('tools/build.ts',block)
+  assert.equal(result.status,0,result.stderr)
+  writeFileSync(join(block,'unlisted.bin'),'unrelated bytes')
+  const build=run('viewer/build.ts',block,out)
+  assert.equal(build.status,0,build.stderr)
+  assert.ok(existsSync(join(out,'index.html')))
+  assert.ok(existsSync(join(out,'viewer.js')))
+  assert.ok(!readdirSync(out,{recursive:true}).some(s=>String(s).includes('unlisted')))
+  const manifest=readFileSync(join(block,'manifest.json'))
+  const data=JSON.parse(readFileSync(join(out,'scene/world.json'),'utf8'))
+  const trace=JSON.parse(readFileSync(join(out,'world-trace.json'),'utf8'))
+  assert.equal(trace.fingerprint,createHash('sha256').update(manifest).digest('hex'))
+  assert.equal(trace.world,data.revision)
+  let previous=-1
+  for (const f of trace.frames) {
+    assert.ok(f.revision>previous)
+    previous=f.revision
+  }
+  assert.ok(trace.frames.some((f:{contacts:unknown[]})=>f.contacts.length))
+  assert.ok(trace.frames[0].route.length>2)
+  assert.deepEqual(trace.frames.at(-1).route,['sidewalk','passage'])
+  const world=new World(data)
+  assert.equal(world.sight([-8.5,4.5,6],[-8.5,4.5,2]),true)
+  assert.equal(world.query([0,1,-5],'ceiling').status,'hit')
+  for (let i=0;i<16;i++) {
+    const z=4.225+0.35*i
+    assert.equal(world.sweep([1,i*0.2,z],[1,(i+1)*0.2,z+0.35]).status,'clear')
+  }
+  for (const frame of trace.frames) {
+    while (world.revision<frame.revision) {
+      const action=trace.actions.find((event:{prior:number})=>event.prior===world.revision)
+      if (action) world.apply(action)
+      else assert.equal(world.advance(1,world.tick>=trace.actorFromTick&&world.tick<trace.actorUntilTick?trace.actors:[]).status,'ok')
+    }
+    assert.equal(frame.stateHash,createHash('sha256').update(JSON.stringify(world.snapshot())).digest('hex'))
+    assert.deepEqual(frame.route,world.route('sidewalk','passage'))
+  }
+  world.restore(trace.final)
+  assert.equal(world.transform('canopy')![13],-2.65)
+  assert.equal(world.transform('panel'),null)
+  assert.equal(world.query([-4,5,5]).status,'hit')
+  assert.equal(world.sweep([13,0,3],[13,0,5]).status,'clear')
+  assert.notEqual(run('viewer/build.ts',block,out).status,0)
+  const file=join(block,JSON.parse(manifest.toString()).resources[0].file)
+  const bytes=readFileSync(file)
+  bytes[0]^=1
+  writeFileSync(file,bytes)
+  const broken=run('viewer/build.ts',block,join(tmp,'broken'))
+  assert.notEqual(broken.status,0)
+  assert.match(broken.stderr,/hash|digest/i)
+  assert.ok(!existsSync(join(tmp,'broken')))
+})

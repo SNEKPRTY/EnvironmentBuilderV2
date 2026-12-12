@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101723">
+  <title>Orchard Avenue · Block inspector</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="viewer.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 42 42" aria-hidden="true"><path d="M3 14 21 4l18 10-18 10z M3 21l18 10 18-10 M3 28l18 10 18-10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/></svg>
+    <div><h1>Orchard Avenue</h1><p>Queens, New York</p></div>
+  </div>
+  <div class="summary"><span id="status" role="status">Loading block</span><span id="totals"></span></div>
+</header>
+<main>
+  <section class="stage">
+    <nav id="cameras" aria-label="Camera presets"></nav>
+    <div class="screen">
+      <canvas id="view" width="512" height="288" aria-label="Orbit the 3D block or use arrow keys to turn" tabindex="0"></canvas>
+      <div class="hud"><span id="view-name"></span><span id="time">00:00</span></div>
+    </div>
+    <div class="controls">
+      <button id="pause" type="button">Pause</button>
+      <button id="reframe" type="button">Recenter</button>
+      <label class="light">Light <select id="light"><option>Day</option><option>Dusk</option><option>Rain</option><option>Fog</option></select></label>
+      <span class="hint" id="hint">Drag to orbit · Scroll to zoom</span>
+    </div>
+  </section>
+  <aside>
+    <section class="map-panel">
+      <div class="section-title"><h2>Sector map</h2><button id="level" type="button">Ground</button></div>
+      <svg id="map" viewBox="-2 -2 63 48" role="group" aria-label="Selectable sectors"></svg>
+      <div class="legend"><span>Selected</span><span>Opening</span><span>Camera</span></div>
+    </section>
+    <section class="stats">
+      <div class="section-title"><h2 id="sector-name">Street</h2><span id="state"></span></div>
+      <dl><div><dt>Floor</dt><dd id="floor">—</dd></div><div><dt>Material</dt><dd id="material">—</dd></div>
+      <div><dt>Splats</dt><dd id="samples">—</dd></div><div><dt>Region size</dt><dd id="memory">—</dd></div>
+      <div><dt>Assemblies</dt><dd id="groups">—</dd></div><div><dt>Openings</dt><dd id="links">—</dd></div></dl>
+      <p id="connections"></p>
+    </section>
+  </aside>
+  <section class="proof">
+    <div><h2>Service passage</h2><p id="route">Checking route…</p></div>
+    <div class="buttons">
+      <button id="doors">Open doors</button>
+      <button id="damage" class="primary">Run damage test</button>
+      <button id="reset">Reset scene</button>
+    </div>
+  </section>
+  <footer><span id="revision"></span><span id="report" aria-live="polite"></span></footer>
+</main>
+</body>
+</html>
