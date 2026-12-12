@@ -99,6 +99,35 @@ function hanging(p:Paint,x:number,y:number,z:number,w:number,h:number,text:strin
   p.sign(text,x,y,z-.05,w*.88,h*.71,c.white)
 }
 
+// Fascias sit flush against masonry. Sample only their exposed faces.
+function fascia(p:Paint,x:number,X:number,z:number,d:number,y:number,Y:number,color:number) {
+  p.sheet([x,y,z-d],[0,Y-y,0],[X-x,0,0],color,.152)
+  for(const u of [x,X]) p.sheet([u,y,z-d],[0,0,d],[0,Y-y,0],color,.14)
+  for(const h of [y,Y]) p.sheet([x,h,z-d],[0,0,d],[X-x,0,0],color,.14)
+}
+
+function marketSign(p:Paint,x:number,X:number,z:number) {
+  // Keep the letters high enough to clear the rolled canvas at eye level.
+  fascia(p,x-.03,X,z,.19,2.84,3.83,c.pine)
+  frame(p,x+.1,2.88,z-.24,X-.1,3.77,.041,c.amber)
+  p.sign('LUNA MARKET',(x+X)/2,3.38,z-.29,X-x-2.7,.68,c.butter)
+  for (const a of [x+.93,X-.93]) {
+    // Painted crescent, with a tiny four-point star in the negative space.
+    p.dot([a,3.32,z-.28],.302,c.amber,[0,0,-1])
+    p.dot([a-.115,3.411,z-.32],.241,c.pine,[0,0,-1])
+    p.line([a-.13,3.312,z-.36],[a-.13,3.53,z-.36],.039,c.butter)
+    p.line([a-.22,3.421,z-.36],[a-.04,3.421,z-.36],.036,c.butter)
+    for (const i of [a-.55,a+.55]) p.dot([i,3.32,z-.28],.058,c.amber)
+  }
+  for(const u of [.19,.5,.81]) {
+    const a=x+u*(X-x)
+    p.line([a,3.86,z],[a,3.98,z-.45],.042,c.iron)
+    p.line([a,3.98,z-.45],[a,3.89,z-.56],.042,c.iron)
+    p.line([a-.21,3.89,z-.56],[a+.21,3.89,z-.56],.077,c.dark)
+    p.line([a-.18,3.84,z-.57],[a+.18,3.84,z-.57],.044,c.butter)
+  }
+}
+
 function windows(s:Sector,portals:Portal[]):Opening[] {
   return portals.filter(h=>h.kind==='window' && h.to===s.id && h.from==='sidewalk')
     .map(h=>[Math.min(h.a[0],h.b[0]),Math.max(h.a[0],h.b[0]),h.bottom,h.top])
@@ -131,9 +160,13 @@ export function storefront(p:Paint,sector:Sector,pieces:Piece[],portals:Portal[]
       p.line([x,bottom,from],[x,bottom,to],.076,c.dark)
     } else side(z,Z,0,ceiling)
     for(const a of [x+.18,x+.43,X-.24]) p.line([a,.04,z-.105],[a,2.65,z-.105],.047,c.pine)
-    p.box(x-.03,2.84,z-.19,X,3.78,z+.04,c.pine,.135)
-    frame(p,x+.1,2.88,z-.24,X-.1,3.72,.041,c.amber)
-    p.sign('LUNA MARKET',-5,3.32,z-.29,8.6,.7,c.butter)
+    marketSign(p,x,X,z)
+    for (const [u,U] of [[x+.15,a-.05],[A+.05,X-.15]]) {
+      p.line([u,.13,z-.071],[U,.13,z-.071],.123,c.wine)
+      p.line([u,.26,z-.099],[U,.26,z-.099],.039,c.clay)
+    }
+    p.line([-8.02,.598,z-.11],[-5.47,.598,z-.11],.072,c.pine)
+    p.line([-8.02,.667,z-.142],[-5.47,.667,z-.142],.036,c.amber)
     p.box(-3.83,2.49,z-.17,-.42,2.83,z-.02,c.garnet,.11)
     p.sign('ABARROTES',-2.13,2.66,z-.225,3,.28,c.white)
     p.box(-5.3,.4,z-.05,-4.1,2.21,z+.02,c.cream,.12)
@@ -161,7 +194,7 @@ export function storefront(p:Paint,sector:Sector,pieces:Piece[],portals:Portal[]
       p.line([(u+U)/2,b,z],[(u+U)/2,B,z],.031,c.steel)
       p.line([u+.12,b+.06,z],[u+.63,B-.23,z],.022,c.sky)
     }
-    p.box(x,2.57,z-.22,X,3.62,z+.02,c.lake,.155)
+    fascia(p,x,X,z,.22,2.57,3.62,c.lake)
     p.line([x,3.53,z-.26],[X,3.53,z-.26],.054,c.mint)
     p.sign('WASH & FOLD',x+4.05,3.08,z-.31,7.48,.72,c.chalk)
     p.box(X-1.98,2.64,z-.26,X-.1,3.46,z-.19,c.cobalt,.122)
@@ -185,6 +218,12 @@ export function stairs(p:Paint,sector:Sector) {
   }
   p.sheet([x,0,12],[X-x,0,0],[0,6.2,0],c.plum,.21)
   p.sheet([x,2.6,z],[0,3.6,0],[X-x,0,0],c.plum,.17)
+  for(const a of [x+.054,X-.054]) {
+    p.line([a,.03,z-.05],[a,6.2,z-.05],.086,c.wine)
+    for(let i=0;i<7;i++) p.line([a-.051,.37+i*.74,z-.1],[a+.051,.37+i*.74,z-.1],.088,c.rust)
+  }
+  p.line([x,3.39,z-.13],[X,3.39,z-.13],.15,c.steel)
+  p.line([x,3.53,z-.16],[X,3.53,z-.16],.069,c.sand)
   p.box(x+.24,2.69,z-.14,X-.24,3.22,z,c.ink,.15)
   p.sign('38-04',x+1,2.94,z-.19,1.12,.36,c.amber)
   p.line([x+.4,2.56,z+.05],[X-.4,2.56,z+.05],.05,c.butter)
@@ -195,13 +234,34 @@ export function apartment(p:Paint,s:Sector,portals:Portal[]) {
   const [x,z,X,Z]=extents(s)
   const openings=windows(s,portals)
   frontage(p,x,X,z,3,6.2,openings,c.brick)
+  p.line([x,6.12,z-.13],[X,6.12,z-.13],.122,c.wine)
+  p.line([x,6.22,z-.18],[X,6.22,z-.18],.061,c.clay)
+  for(const u of [x+.16,X-.14]) {
+    p.line([u,3.83,z-.097],[u,6.15,z-.097],.068,c.steel)
+    for(const h of [4.06,5.84]) p.line([u-.094,h,z-.14],[u+.094,h,z-.14],.041,c.sand)
+  }
   for(const [a,A,b,B] of openings) {
-    p.line([a,5.05,z],[A,5.05,z],.033,c.sand)
+    const mid=(a+A)/2
+    p.line([a-.14,B+.08,z-.1],[A+.14,B+.08,z-.1],.124,c.wine)
+    p.line([a-.14,B+.164,z-.16],[A+.14,B+.164,z-.16],.059,c.sand)
+    p.line([mid,B-.008,z-.155],[mid,B+.194,z-.155],.087,c.sand)
+    p.line([mid,b,z-.048],[mid,B,z-.048],.039,c.dark)
+    p.line([a,b,z-.089],[A,b,z-.089],.068,c.sand)
+    p.line([a,5.05,z-.06],[A,5.05,z-.06],.047,c.dark)
     p.line([a,5.66,z],[A,5.66,z],.09,c.rust)
     for(const i of [a+.08,A-.08]) p.line([i,b,z+.04],[i,B,z+.04],.087,c.cream)
     if(a<-6) {
       p.box(a+.21,b-.04,z-.34,A-.21,b+.22,z,c.clay,.117)
-      for(let i=0;i<18;i++) p.dot([a+.23+p.random()*1.05,b+.22+.21*p.random(),z-.18],.099,i%3?c.moss:c.lime)
+      for(let i=0;i<18;i++) {
+        const u=a+.23+p.random()*1.05,h=b+.2+.24*p.random()
+        p.dot([u,h,z-.23],.117,i%3?c.leaf:c.lime)
+        if(i%2===0) p.dot([u,h+.063,z-.329],.068,i%4?c.pink:c.lemon)
+      }
+    } else if(a>-4) {
+      // Weathered through-window AC and its metal support brackets.
+      p.box(a+.22,b,z-.42,A-.52,b+.5,z+.03,c.silver,.126)
+      for (const u of [a+.32,A-.62]) p.line([u,b,z-.377],[u,b-.16,z],.043,c.steel)
+      for (let i=0;i<4;i++) p.line([a+.32,b+.11+.087*i,z-.456],[A-.62,b+.11+.087*i,z-.456],.026,c.slate)
     }
   }
   p.sheet([x,3.06,z],[0,0,Z-z],[0,3.14,0],c.rust,.216)

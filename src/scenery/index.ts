@@ -5,7 +5,7 @@ import type { Block } from '../sectors.ts'
 import { Paint, type Assembly } from './paint.ts'
 import { streetPart, paving, rail, train, extents, c } from './street.ts'
 import { storefront, moving, stairs, apartment } from './storefront.ts'
-import { terrace, storefrontRow, rooftopTank } from './tenements.ts'
+import { terrace, storefrontRow, rooftopTank, roofline } from './tenements.ts'
 
 export {Paint, type Assembly} from './paint.ts'
 
@@ -21,16 +21,22 @@ export function generate(block:Block): Assembly[] {
   for (const s of block.sectors) {
     const [x,z,X,Z]=extents(s)
     const part=(id:string,paint:(p:Paint)=>void)=>group(id,s.region,paint)
-    if(s.walkable) part('floor-'+s.id,p=>paving(p,s))
+    if(s.walkable) part('floor-'+s.id,p=>paving(p,s,block.pieces))
     if(['grocery','laundry','apartment'].includes(s.id)) part('trim-'+s.id,p=>trim(p,s))
     if(s.id==='courtyard') {
       part('courtyard-service',p=>courtyard(p,s,block.sectors))
     } else if(s.id==='grocery' || s.id==='laundry') {
       part('face-'+s.id,p=>storefront(p,s,block.pieces,block.portals))
-      if(s.id==='laundry') part('wash-block',p=>terrace(p,x,X,z,Z,3.6,2,c.plum,true))
+      if(s.id==='laundry') part('wash-block',p=>{
+        terrace(p,x,X,z,Z,3.6,2,c.plum,true)
+        roofline(p,x,X,z,Z,9.6,false)
+      })
     } else if(s.id==='apartment') {
       part('apartment',p=>apartment(p,s,block.portals))
-      part('walkup',p=>terrace(p,x,X,z,Z,s.ceiling,1,c.brick,true))
+      part('walkup',p=>{
+        terrace(p,x,X,z,Z,s.ceiling,1,c.brick,true)
+        roofline(p,x,X,z,Z,s.ceiling+3,true)
+      })
       part('water-tank',p=>rooftopTank(p,x+3,s.ceiling+3,z+4))
     } else if(s.id==='vestibule') {
       part('stairs',p=>stairs(p,s))

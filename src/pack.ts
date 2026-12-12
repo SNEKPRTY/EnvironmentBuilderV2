@@ -15,14 +15,17 @@ export function pack(block:Block, assemblies:Assembly[]){
   if(!zone||!/^[a-zA-Z0-9_-]{1,64}$/.test(id))throw Error('Bad assembly '+id+' in '+region)
   if(!count||count>2e6||positions.length!==3*count||normals.length!==3*count||colors.length!==4*count)
     throw Error('Invalid channels in '+id)
+  // weather() translates the carriage across [-28,56) metres, then wraps.
+  // A receiver can cull whole regions before applying that presentation motion.
+  const left=id==='train'?-28:0,right=id==='train'?56:0
   for(let i=0;i<count;i++){
    const j=3*i,r=radii[i]
    if(!(Math.abs(Math.hypot(normals[j],normals[j+1],normals[j+2])-1)<.01))throw Error('Invalid normal on '+id+' '+i)
    for(let k=0;k<3;k++){
     const p=positions[j+k]
     if(!(r>0&&Number.isFinite(p+r)))throw Error('Invalid position or radius in '+id)
-    zone.bounds[k]=Math.min(zone.bounds[k],p-r)
-    zone.bounds[k+3]=Math.max(zone.bounds[k+3],p+r)
+    zone.bounds[k]=Math.min(zone.bounds[k],p-r+(k===0?left:0))
+    zone.bounds[k+3]=Math.max(zone.bounds[k+3],p+r+(k===0?right:0))
    }
   }
   const file=id+'.bin'

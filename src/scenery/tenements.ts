@@ -51,6 +51,34 @@ function fireEscape(p:Paint,x:number,y:number,z:number,levels:number) {
   }
 }
 
+// Low parapets, chimney pots and VHF aerials break up the flat tar roofs
+// above the two hero shops. Kept in their parent buildings' regions.
+export function roofline(p:Paint,x:number,X:number,z:number,Z:number,top:number,walkup:boolean) {
+  for(const a of [x,X]) p.line([a,top+.18,z],[a,top+.18,Z],.17,c.plum)
+  p.line([x,top+.22,Z],[X,top+.22,Z],.16,c.plum)
+  p.line([x,top+.27,z-.19],[X,top+.27,z-.19],.082,c.sand)
+  for(let a=x+.19;a<X;a+=.48) p.line([a,top-.37,z-.12],[a,top-.1,z-.19],.081,c.sand)
+  const a=walkup?X-2.55:x+1.38,b=Z-2.68
+  p.box(a,top,b,a+1.35,top+1.47,b+.88,c.brick,.23)
+  p.box(a-.14,top+1.41,b-.12,a+1.49,top+1.59,b+1,c.sand,.21)
+  for(const d of [.34,1.02]){
+    p.line([a+d,top+1.64,b+.44],[a+d,top+1.99,b+.44],.166,c.clay)
+    p.ring([a+d,top+2.04,b+.44],'y',.162,.05,c.plum)
+  }
+  const mast=walkup?X-1.02:X-2.16
+  p.line([mast,top,z+2],[mast,top+2.5,z+2],.049,c.iron)
+  p.line([mast-.89,top+2.37,z+2],[mast+.89,top+2.37,z+2],.035,c.steel)
+  for(let i=0;i<5;i++) {
+    const u=mast-.82+.41*i,d=.63-i*.08
+    p.line([u,top+2.37,z+2-d],[u,top+2.37,z+2+d],.025,c.steel)
+  }
+  if(walkup) {
+    p.box(X-3,top,z+2.6,X-1.1,top+.43,z+4.01,c.dark,.22)
+    p.sheet([X-2.88,top+.53,z+2.73],[0,0,1.16],[1.68,0,0],c.water,.143)
+    for(const i of [0,.56,1.12,1.68]) p.line([X-2.88+i,top+.55,z+2.73],[X-2.88+i,top+.55,z+3.89],.05,c.steel)
+  }
+}
+
 export function terrace(p:Paint,x:number,X:number,z:number,Z:number,base:number,levels:number,brick:number,escape=false) {
   const top=base+3*levels,span=X-x,center=(x+X)/2
   const windows=Math.max(1,Math.round(span/3.2))
@@ -126,7 +154,13 @@ export function rooftopTank(p:Paint,x:number,y:number,z:number) {
     p.line([x+i,y,z+j],[x-i,y+1.13,z+j],.072,c.dark)
   }
   p.cylinder([x,y+1.03,z],[x,y+3.2,z],1.23,c.sand,.22)
-  for(const h of [1.08,1.94,2.58,3.19]) p.ring([x,y+h,z],'y',1.244,.064,c.iron)
+  for(let i=0;i<26;i++) {
+    const t=Math.PI*i/13,a=x+1.229*Math.cos(t),d=z+1.229*Math.sin(t)
+    p.line([a,y+1.12,d],[a,y+3.14,d],.085,i%3===0?c.rust:c.copper)
+  }
+  for(const h of [1.08,1.94,2.58,3.19]) p.ring([x,y+h,z],'y',1.316,.066,c.iron)
+  for(const a of [x-.23,x+.23]) p.line([a,y,z-1.491],[a,y+3.47,z-1.491],.042,c.iron)
+  for(let h=.18;h<3.52;h+=.25) p.line([x-.23,y+h,z-1.491],[x+.23,y+h,z-1.491],.033,c.steel)
   for(let i=0;i<36;i++) {
     const a=i*Math.PI/18
     p.line([x+1.39*Math.cos(a),y+3.27,z+1.39*Math.sin(a)],[x,y+4,z],.145,c.steel)

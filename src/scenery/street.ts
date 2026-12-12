@@ -49,11 +49,61 @@ function fittedFloor(p:Paint,s:Sector,shade:(x:number,y:number,z:number)=>number
   }
 }
 
-export function paving(p:Paint,s:Sector) {
+// Only permanent objects leave baked contact shade. In particular, moving
+// panes, the support and the breakaway canopy must not leave a silhouette.
+function walkShade(u:number,v:number,front:number,fixtures:Piece[]) {
+  for(const piece of fixtures) {
+    const [x,,z,X,Y,Z]=piece.bounds
+    if(u<x-1.7 || u>X+3) continue
+    if(u>x-.15 && u<X+.15 && v>z-.14 && v<Z+.14) return c.slate
+    const dx=u-(x+X)/2,dz=v-(z+Z)/2
+    if(piece.id.startsWith('tree-')){
+      // Openings in overlapping crowns let flecks of light through.
+      const d=((dx-1.04)/2.17)**2+((dz-1.39)/1.64)**2
+      if(d<.81+.2*Math.sin(dx*6+dz*3)) {
+        return Math.sin(dx*9+dz*5)+Math.cos(dz*9-dx*7)>1.22?c.silver:c.grey
+      }
+    } else if(dz>0 && dz<Y*.78 && Math.abs(dx-.53*dz)<(X-x)/2+.07) return c.grey
+  }
+  if(v>front-.3) return c.grey
+  return c.silver
+}
+
+function pavementDetail(p:Paint,s:Sector,fixtures:Piece[],step:number) {
+  const [x,z,X,Z]=extents(s),y=s.floor
+  // Saw cuts and patched joints stay much narrower than the floor samples.
+  // Leave the sunlit area in front of each shop clear for the actors.
+  for(let a=x+.7;a<X;a+=2.34) {
+    p.line([a,y+.133,z+.12],[a,y+.133,Z-.09],.048,c.grey)
+    if(p.random()>.42) {
+      const b=z+.29+p.random()*.72
+      p.line([a,y+.133,b],[a+.29,y+.133,b+.24],.024,c.grey)
+      p.line([a+.29,y+.133,b+.24],[a+.3,y+.133,b+.46],.024,c.grey)
+    }
+  }
+  // Center the long seams on a row of floor splats, preventing a sawtooth
+  // edge where the seams cross the discs at an oblique viewing angle.
+  const pitch=(Z-z)/Math.ceil((Z-z)/step)
+  for(const b of [z+2.5*pitch,Z-9.5*pitch]) {
+    p.line([x,y+.136,b],[X,y+.136,b],.041,c.grey)
+  }
+  for(const piece of fixtures.filter(f=>f.id.startsWith('tree-'))){
+    const [a,,b,A,,B]=piece.bounds
+    for(let j=0;j<28;j++){
+      const u=(a+A)*.5+3.3*(p.random()-.5),v=(b+B)*.5+1.62*p.random()
+      if(v>Z-.21 || (u>a && u<A && v<B)) continue
+      p.dot([u,y+.107,v],.039+p.random()*.029,[c.copper,c.moss,c.sand,c.amber][j%4])
+    }
+  }
+}
+
+export function paving(p:Paint,s:Sector,pieces:Piece[]=[]) {
   const [x,z,X,Z]=extents(s), y=s.floor
   const road=s.id==='street'||s.id==='rear'
   const tile=s.material==='tile',wood=s.material==='wood'
   const edge=s.id==='sidewalk'
+  const fixtures=edge?pieces.filter(f=>f.region===s.region && f.kind==='solid')
+    .sort((a,b)=>a.id<b.id?-1:1):[]
   const shade=(u:number,_y:number,v:number)=>{
     if(!inside(s.loop,u,v) || s.holes?.some(loop=>inside(loop,u,v))) return null
     if(road) {
@@ -63,16 +113,10 @@ export function paving(p:Paint,s:Sector) {
     }
     if(tile) return (Math.floor(u-x)+Math.floor(v-z))%2 ? c.chalk : c.silver
     if(wood) return Math.floor((u-x)/.5)%3===1?c.rust:c.sand
-    if(edge) {
-      const join=(u-x)/1.64
-      const slab=(v-z)/1.64
-      if (v>Z-.28) return c.grey
-      if (Math.abs(join-Math.round(join))<.046||Math.abs(slab-Math.round(slab))<.046) return c.grey
-      return c.silver
-    }
+    if(edge) return walkShade(u,v,Z,fixtures)
     return Math.floor(u/3.1+v/5)%4===0?c.grey:c.silver
   }
-  const step=s.kind==='step'?.14:edge?.165:road?.28:.23
+  const step=s.kind==='step'?.14:edge?.215:road?.28:.23
   const [dx,dz]=s.slope??[0,0]
   const start=y+(x-s.loop[0][0])*dx+(z-s.loop[0][1])*dz
   if(s.kind==='interior' && !s.slope && !s.holes?.length) fittedFloor(p,s,shade)
@@ -97,9 +141,15 @@ export function paving(p:Paint,s:Sector) {
     }
   }
   if(edge) {
+    if(!s.slope && !s.holes?.length) pavementDetail(p,s,fixtures,step)
     for (let i=x;i<X-1;i+=1.25) {
       if (i<x+4.8 || i>X-5) continue
-      p.line([i,y+.042,z],[i+1.21,y+.042,z],.108,p.random()<.16?c.amber:c.chalk)
+      p.line([i,y+.131,z+.02],[i+1.21,y+.131,z+.02],.101,p.random()<.16?c.amber:c.chalk)
+    }
+    // Cast-iron storm grates inset parallel to the kerb.
+    for(let a=x+5;a<X-4;a+=9.6) {
+      p.sheet([a,y+.103,z+.1],[0,0,.31],[.89,0,0],c.iron,.09)
+      for(let j=0;j<9;j++) p.line([a+.05+j*.1,y+.133,z+.11],[a+.05+j*.1,y+.133,z+.39],.022,c.slate)
     }
     for (const ramp of [x+.65,X-4.75]) {
       p.sheet([ramp,y+.027,z+.05],[0,0,.56],[3.9,0,0],c.copper,.14)
@@ -190,7 +240,10 @@ export function streetPart(p:Paint,piece:Piece) {
     p.cylinder([mid,y,depth],[mid,Y-.08,depth],.134,c.red,.057)
     p.dot([mid,Y-.12,depth],.135,c.garnet)
     p.cylinder([x,y+.46,depth],[X,y+.46,depth],.09,c.garnet,.045)
-    for(const h of [.06,.22,.59]) p.ring([mid,h,depth],'y',.134,.032,c.wine)
+    for(const h of [.06,.22,.59]) p.ring([mid,h,depth],'y',.151,.032,c.wine)
+    for(const a of [x,X]) p.ring([a,.46,depth],'x',.102,.024,c.wine)
+    p.line([mid-.088,.25,depth-.103],[mid-.088,.55,depth-.103],.027,c.orange)
+    p.dot([mid,.46,depth-.129],.07,c.wine,[0,0,-1])
     p.dot([mid,Y,depth],.052,c.amber)
   }
   if(piece.id==='grocery-produce') produce(p,b)
@@ -216,6 +269,16 @@ export function rail(p:Paint,sector:Sector) {
   }
   for (const depth of [z+1.28,Z-1.28])
     p.line([x,y+.19,depth],[X,y+.19,depth],.078,c.silver)
+  // A continuous conduit and bolted plates read from the opposing pavement.
+  for(const side of [-1,1]) {
+    const d=side<0?z-.036:Z+.036
+    p.line([x,y-.49,d],[X,y-.49,d],.061,c.steel)
+    p.line([x,y+.062,d],[X,y+.062,d],.055,c.sand)
+    for(let a=x+.56;a<X-.4;a+=3.6) {
+      p.line([a,y-.58,d],[a,y+.012,d],.102,c.slate)
+      for(const h of [-.56,-.32,-.082]) p.dot([a,y+h,d+.059*side],.065,c.sand)
+    }
+  }
 }
 
 export function train(p:Paint,sector:Sector) {
@@ -224,40 +287,66 @@ export function train(p:Paint,sector:Sector) {
   p.box(x,y,z-1.42,X,y+2.46,z+1.42,c.silver,.195)
   p.box(x+.1,y+2.42,z-1.24,X-.1,y+2.67,z+1.24,c.chalk,.28)
   p.box(x+.3,y-.25,z-1.18,X-.3,y,z+1.18,c.iron,.28)
+  // Two separate rooftop fan packs and longitudinal cable ducts.
+  for(const a of [x+2,X-4.8]){
+    p.box(a,y+2.67,z-.82,a+2.8,y+2.89,z+.82,c.silver,.205)
+    for(const u of [a+.71,a+2.09]){
+      p.sheet([u-.47,y+2.96,z-.47],[0,0,.94],[.94,0,0],c.slate,.14)
+      p.ring([u,y+3,z],'y',.403,.045,c.steel)
+      for(let j=-2;j<=2;j++) p.line([u-.28,y+3,z+.115*j],[u+.28,y+3,z+.115*j],.032,c.grey)
+    }
+  }
+  for(const d of [-1.08,1.08]) p.line([x+.25,y+2.708,z+d],[X-.25,y+2.708,z+d],.058,c.grey)
   for (const i of [x+1,x+2.7,X-2.7,X-1]) {
     p.cylinder([i,y-.32,z-.87],[i,y-.32,z+.87],.31,c.ink,.13)
   }
   for(const end of [x,X]) {
-    const dx=(end===x?-1:1)*.078
+    const dx=(end===x?-1:1)*.128
+    p.line([end+dx,y+.78,z-1.32],[end+dx,y+.78,z+1.32],.107,c.cobalt)
+    p.line([end+dx,y+2.3,z-1.25],[end+dx,y+2.3,z+1.25],.102,c.iron)
     for(const side of [-1,1]) {
       const a=z+side*.85
       p.sheet([end+dx,y+1.2,a-.3],[0,.91,0],[0,0,.6],c.blue,.095)
+      p.line([end+dx*1.3,y+1.77,a-.25],[end+dx*1.3,y+1.92,a+.25],.038,c.sky)
+      p.ring([end+dx,y+.48,a],'x',.158,.044,c.iron)
       p.dot([end+dx,y+.48,a],.12,end===x?c.red:c.butter)
+      p.dot([end+dx*1.2,y+2.31,a],.067,c.red)
     }
     p.box(end-.09,y+.4,z-.35,end+.09,y+2.24,z+.35,c.dark,.12)
   }
   for (const side of [-1,1]) {
     const depth=z+side*1.42
-    for(const h of [.25,.4,.55]) p.line([x,y+h,depth],[X,y+h,depth],.048,c.grey)
-    p.line([x,y+.78,depth],[X,y+.78,depth],.113,c.cobalt)
-    p.line([x,y+2.3,depth],[X,y+2.3,depth],.087,c.dark)
+    for(const h of [.25,.4,.55]) p.line([x,y+h,depth+.082*side],[X,y+h,depth+.082*side],.048,c.grey)
+    p.line([x,y+.78,depth+.044*side],[X,y+.78,depth+.044*side],.116,c.cobalt)
+    p.line([x,y+2.3,depth+.109*side],[X,y+2.3,depth+.109*side],.085,c.dark)
+    p.line([x,y+2.5,depth+.035*side],[X,y+2.5,depth+.035*side],.085,c.silver)
     for (let i=0;i<12;i++) {
       const a=x+.27+i*1.63
       const pt=(dx:number,h:number,offset:number):Vec3=>[a+dx,y+h,depth+offset*side]
       const door=i%3===1
       if(door) {
         p.sheet(pt(0,.04,.06),[1.38,0,0],[0,2.14,0],c.grey,.122)
-        p.line(pt(.69,.05,.1),pt(.69,2.17,.1),.031,c.ink)
+        for(const k of [.04,.69,1.34]) p.line(pt(k,.06,.176),pt(k,2.17,.176),.028,c.steel)
+        p.line(pt(.04,.07,.168),pt(1.34,.07,.168),.041,c.amber)
+        for(const k of [.48,.84]) p.dot(pt(k,.92,.187),.062,c.lemon)
       }
       for(const j of door?[0,.7]:[0]) {
         const w=door?.46:1.21
         p.sheet(pt(.1+j,1.07,.11),[w,0,0],[0,.92,0],c.blue,.108)
         p.sheet(pt(.15+j,1.2,.14),[w-.1,0,0],[0,.65,0],i%4===0?c.amber:c.dusk,.096)
         p.line(pt(.13+j,1.72,.18),pt(j+w,1.83,.18),.033,c.sky)
+        if (!door) {
+          p.line(pt(.14,1.94,.18),pt(1.24,1.94,.18),.032,i%4===0?c.butter:c.silver)
+          p.line(pt(.19,1.23,.19),pt(.51,1.82,.19),.046,i%4===0?c.copper:c.cobalt)
+          p.line(pt(.35,1.32,.19),pt(.62,1.82,.19),.023,i%4===0?c.butter:c.sky)
+        }
       }
     }
-    p.dot([x+.29,y+1,depth+.1*side],.245,c.orange)
-    p.sign('M',x+.29,y+1,depth+.18*side,.26,.31,c.white,side===1)
+    const mid=(x+X)/2
+    p.sheet([mid-1.42,y+1.42,depth+.207*side],[0,.61,0],[2.84,0,0],c.ink,.093)
+    p.sign('QUEENS',mid+.31*side,y+1.73,depth+.254*side,2,.345,c.amber,side===1)
+    p.dot([mid-1.008*side,y+1.73,depth+.24*side],.253,c.orange)
+    p.sign('M',mid-1.008*side,y+1.73,depth+.29*side,.28,.32,c.white,side===1)
   }
 }
 
@@ -280,6 +369,11 @@ function tree(p:Paint,piece:Piece) {
       p.dot([crown[0]+nx*radius,crown[1]+h*.91,crown[2]+nz*radius],.19+p.random()*.19,
         light<-.28?c.dark:light<.61?c.pine:light<1.28?c.leaf:c.lime,
         [nx*Math.sqrt(1-h*h),h,nz*Math.sqrt(1-h*h)])
+      if(j%3===0) {
+        const r=radius+.24,k=h*.97+.062
+        p.dot([crown[0]+nx*r,crown[1]+k,crown[2]+nz*r],.093,
+          light<0?c.pine:light<.42?c.leaf:light<1.49?c.lime:c.butter)
+      }
     }
   }
 }

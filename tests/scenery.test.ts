@@ -255,3 +255,17 @@ test('interior details follow each room, preserve openings, and keep a bounded f
     assert.ok(limits(details,1)[0]>(id==='apartment'?3.2:.12))
   }
 })
+
+test('sidewalk contact shading follows permanent street fixtures without baking in breakable supports',()=>{
+  const source=queens()
+  const floor=()=>digest([part(generate(compileBlock(source)),'floor-sidewalk')])
+  const original=floor()
+  const support=source.pieces.find(p=>p.id==='support')!
+  support.bounds[0]+=.22
+  support.bounds[3]+=.22
+  assert.equal(original,floor())
+  const hydrant=source.pieces.find(p=>p.id==='hydrant')!
+  hydrant.bounds[0]+=1
+  hydrant.bounds[3]+=1
+  assert.notEqual(original,floor())
+})
