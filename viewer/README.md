@@ -14,7 +14,9 @@ Open `http://127.0.0.1:8080/`. The viewer verifies the manifest, world revision 
 - Select a camera or a sector on the map. The level switch changes the map layer. Drag to orbit, scroll to zoom and use **Recenter** to restore the preset.
 - Choose **Walk**, focus the view and use WASD to step. Drag or use the arrow keys to turn. **Open doors** allows the inspection camera into the shops. The camera uses the same support and sweep queries as the player.
 - Select day, dusk, rain or fog. **Pause** holds simulation time while inspecting another view.
-- **Run damage test** follows the window, canopy support and service partition. Compare the highlighted entrance and route before and after the partition opens. **Reset scene** restores the intact block. Inspection never edits the sector document.
+- **Run damage test** follows the window, canopy support and service partition. Compare the highlighted entrance and route before and after the partition opens. **Reset scene** restores the intact block. **Restore damage** pauses on the marked canopy from the last completed run, even after a reset. The snapshot lives in this tab until reload. Inspection never edits the sector document.
+
+The viewer rebuilds local scratches from the event journal and moves them with the host, including a falling canopy or a fragment. A removed section takes its scratches with it as the fragments fade. Seeded glass, timber, chips and dust are cosmetic, expire within 120 ticks and never alter support or traversal.
 
 The separate `world-trace.json` file records an automated crossing with a temporary obstruction. It includes the exact manifest fingerprint, actor interval, interrupted state, ordered actions, per-frame state hashes, contacts, changed bounds and final state. Use this file to compare an independent streaming replay with preloaded state. The viewer uses the CPU reference renderer at 512 × 288. It does not measure physical device performance.
 

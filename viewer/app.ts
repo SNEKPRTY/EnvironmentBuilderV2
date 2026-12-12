@@ -1,3 +1,4 @@
+import { damageEffects } from './damage.ts'
 import { weather } from '../src/weather.ts'
 import { advanceInspector, eyeHeight, walkActor } from './walk.ts'
 import { loadScene } from '@automataframework/splat'
@@ -212,6 +213,19 @@ async function start() {
     doors.textContent = opened?'Close doors':'Open doors'
     pause(false)
   }
+  const restore = el<HTMLButtonElement>('restore')
+  let completed: {state:ReturnType<World['snapshot']>, opened:boolean} | undefined
+  restore.onclick = ()=>{
+    if (!completed || proof>=0) return
+    world=new World(block)
+    world.restore(completed.state)
+    opened=completed.opened
+    doors.textContent=opened?'Close doors':'Open doors'
+    damage.textContent='Replay damage test'
+    choose({...canopy,label:'Fallen canopy',eye:[-5.8,1.32,-.4],target:[-6,.2,2.8],fov:.8})
+    pause(true)
+    el('report').textContent='Damage restored · Canopy marked · Direct passage open'
+  }
   const reset = ()=>{
     world=new World(block)
     world.apply({id:'wash',part:'washer',seed:3})
@@ -219,6 +233,7 @@ async function start() {
     doors.textContent='Open doors'
     damage.disabled=false
     damage.textContent='Run damage test'
+    restore.hidden=!completed
     proof=-1
     el('report').textContent = 'Intact block'
     choose(cameras[0])
@@ -228,6 +243,9 @@ async function start() {
   damage.onclick = ()=>{
     reset()
     choose(canopy)
+    world.apply({id:'ink',part:'canopy',kind:'mark',local:[2,.08,.05],seed:35})
+    el('report').textContent='Market canopy marked'
+    restore.hidden=true
     damage.disabled=true
     damage.textContent='Testing…'
     proof=0
@@ -250,13 +268,16 @@ async function start() {
           world.apply({id:'access',part:'partition',seed:23})
           el('report').textContent = 'Direct passage open'
           map()
-        } else if (proof===330) {
-          damage.disabled=false
-          damage.textContent='Replay damage test'
-          proof=-1
         }
       }
       advanceInspector(world,camera.label==='Walk' ? camera.eye : undefined)
+      if (proof===330) {
+        damage.disabled=false
+        damage.textContent='Replay damage test'
+        proof=-1
+        completed={state:world.snapshot(),opened}
+        restore.hidden=false
+      }
     }
   }
   function render() {
@@ -294,20 +315,7 @@ async function start() {
       groups.push(posed)
     }
     groups.push(...sky.effects)
-    for (const id of ['panel','partition']) {
-      for (const cell of world.fragments(id)) {
-        const [x,y,z,X,Y,Z] = cell.bounds
-        const positions = new Float32Array(3*6*8), normals = new Float32Array(positions.length)
-        const colors = new Uint8Array(4*6*8), radii = new Float32Array(6*8)
-        for (let i=0; i<48; i++) {
-          positions.set([x+(i%6+0.5)*(X-x)/6,y+(Math.floor(i/6)+0.5)*(Y-y)/8,(z+Z)/2],3*i)
-          normals[3*i+2]=-1
-          radii[i]=0.075
-          colors.set(id==='panel'?[143,216,240,170]:[151,98,73,255],4*i)
-        }
-        groups.push({positions,normals,colors,radii})
-      }
-    }
+    groups.push(...damageEffects(block,world))
     const result = render3d({eye,target,fov,width:view.width,height:view.height,palette,
       ...sky.view},groups)
     ctx.putImageData(new ImageData(result.data,view.width,view.height),0,0)
