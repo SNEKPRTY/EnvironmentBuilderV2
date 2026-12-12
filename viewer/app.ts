@@ -1,4 +1,5 @@
 import { weather } from '../src/weather.ts'
+import { advanceInspector, eyeHeight, walkActor } from './walk.ts'
 import { loadScene } from '@automataframework/splat'
 import { render3d, type Draw3d } from '@automataframework/splat/browser'
 import { World, type Vec3, type WorldBlock } from '@portable-scene/player'
@@ -15,7 +16,7 @@ const cameras: Camera[] = [
   {label:'Rail',id:'rail',eye:[11,9.8,1],target:[-3,6.1,-4.5],fov:0.96},
   {label:'Passage',id:'passage',eye:[12,1.75,0.4],target:[13.5,1.32,4],fov:1.07},
   {label:'Aerial',id:'courtyard',eye:[-9,22,-8],target:[5,1,9],fov:0.95},
-  {label:'Walk',id:'sidewalk',eye:[-3.4,1.62,0.7],target:[-3.4,1.52,4],fov:1.1},
+  {label:'Walk',id:'sidewalk',eye:[-3.4,eyeHeight,0.7],target:[-3.4,1.52,4],fov:1.1},
 ]
 const canopy: Camera = {label:'Market frontage',id:'sidewalk',eye:[-5.5,1.7,-2],target:[-6,1.85,4],fov:0.86}
 
@@ -151,13 +152,14 @@ async function start() {
     const dx = (Math.sin(angle)*forward-Math.cos(angle)*right)*0.16
     const dz = (Math.cos(angle)*forward+Math.sin(angle)*right)*0.16
     const [x,y,z] = eye
-    const ground = world.query([x+dx,y-1.4,z+dz])
-    if (ground.status!=='hit' || Math.abs(ground.height-(y-1.62))>0.221) return
+    const visitor = walkActor(eye)
+    const ground = world.query([x+dx,visitor.position[1]+0.22,z+dz])
+    if (ground.status!=='hit' || Math.abs(ground.height-visitor.position[1])>0.221) return
     const end: Vec3 = [x+dx,ground.height,z+dz]
-    if (world.sweep([x,y-1.62,z],end,0.27,1.8).status!=='clear') return
+    if (world.sweep(visitor.position,end,visitor.radius,visitor.height).status!=='clear') return
     const prior = camera.id
     if (block.sectors.some(s=>s.id===ground.surface)) camera.id = ground.surface
-    const dy = ground.height+1.62-y
+    const dy = ground.height+eyeHeight-y
     for (const v of [eye,target]) { v[0]+=dx; v[1]+=dy; v[2]+=dz }
     if (prior!==camera.id) { upper = ground.height>=3.2; map() }
     dirty = true
@@ -246,7 +248,7 @@ async function start() {
           proof=-1
         }
       }
-      world.advance()
+      advanceInspector(world,camera.label==='Walk' ? camera.eye : undefined)
     }
   }
   function render() {
