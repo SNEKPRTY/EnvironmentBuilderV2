@@ -103,3 +103,11 @@ test('a visual backdrop has addressable bounds and contributes no physical secto
   assert.deepEqual(region?.bounds,[-35,-0.5,-18,60,19,46])
   assert.ok(!block.sectors.some(s=>s.region==='horizon'))
 })
+
+test('street furniture stays outside the clear encounter space', () => {
+  const block = compileBlock(queens())
+  for (const id of ['tree-west','tree-east','tree-cafe','lamp-central']) {
+    const prop = block.pieces.find(p => p.id===id)
+    assert.ok(prop && prop.region==='sidewalk' && Math.abs(prop.bounds[0])>=3)
+  }
+})

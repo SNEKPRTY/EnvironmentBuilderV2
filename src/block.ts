@@ -80,6 +80,10 @@ export function queens({ front = 4, groceryFloor = 0.12, awningDepth = 1.6, seed
   solid('grocery-produce','sidewalk',[-9.5,0,front-1.2,-8.5,1.23,front-0.2],'wood')
   solid('hydrant','sidewalk',[-3.5,0,-0.7,-3.14,0.76,-0.34],'steel')
   solid('bus-stop','sidewalk',[8,0,-0.84,11,2.5,0.21],'steel')
+  solid('tree-west','sidewalk',[-10.4,0,-0.75,-9.6,2.3,0.05],'wood')
+  solid('tree-east','sidewalk',[14.1,0,-0.75,14.9,2.3,0.05],'wood')
+  solid('tree-cafe','sidewalk',[34.1,0,-0.75,34.9,2.3,0.05],'wood')
+  solid('lamp-central','sidewalk',[12.6,0,-0.81,12.9,3.8,-0.51],'steel')
   for (const x of [-14,0,14,28,40]) for (const z of [-3.5,-6.5]) {
     solid('column-'+x+'-'+Math.abs(z*10),'street',[x-0.21,0,z-0.21,x+0.21,5.5,z+0.21],'steel')
   }
