@@ -16,6 +16,10 @@ test('preloads a verified block, records host revisions, and exports only the li
   const result=run('tools/build.ts',block)
   assert.equal(result.status,0,result.stderr)
   writeFileSync(join(block,'unlisted.bin'),'unrelated bytes')
+  const invalidActor=join(tmp,'invalid-reference')
+  const badReference=run('viewer/build.ts',block,invalidActor,block)
+  assert.notEqual(badReference.status,0)
+  assert.ok(!existsSync(invalidActor))
   const build=run('viewer/build.ts',block,out)
   assert.equal(build.status,0,build.stderr)
   assert.ok(existsSync(join(out,'index.html')))
@@ -81,4 +85,22 @@ test('the walk inspector can leave a closing grocery doorway before the door fin
   assert.equal(w.sweep(visitor.position,[-3.4,0,3],visitor.radius,visitor.height).status,'clear')
   for (let i=0;i<36;i++) advanceInspector(w,[-3.4,1.62,3])
   assert.equal(w.transform('door-grocery')![12],0)
+})
+
+test('scale references require neutral colors, fitted layers and covered torso samples', async () => {
+  const { checkOutfit } = await import('../viewer/reference.ts')
+  const actor = {regions:Uint8Array.of(5,5,6,6,7,7),positions:new Float32Array(18),
+    colors:new Uint8Array(24).fill(255)}
+  actor.positions[1]=1.1
+  checkOutfit(actor,1.7)
+  actor.regions[0]=0
+  assert.throws(()=>checkOutfit(actor,1.7),/uncovered/)
+  actor.regions[0]=5
+  actor.colors[0]=3
+  assert.throws(()=>checkOutfit(actor,1.7),/Resurrect/)
+  actor.colors[0]=255
+  for (const region of [5,6,7]) {
+    const regions=actor.regions.map(r=>r===region?4:r)
+    assert.throws(()=>checkOutfit({...actor,regions},1.7),/jacket/)
+  }
 })

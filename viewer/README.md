@@ -17,3 +17,15 @@ Open `http://127.0.0.1:8080/`. The viewer verifies the manifest, world revision 
 - **Run damage test** follows the window, canopy support and service partition. Compare the highlighted entrance and route before and after the partition opens. **Reset scene** restores the intact block. Inspection never edits the sector document.
 
 The separate `world-trace.json` file records an automated crossing with a temporary obstruction. It includes the exact manifest fingerprint, actor interval, interrupted state, ordered actions, per-frame state hashes, contacts, changed bounds and final state. Use this file to compare an independent streaming replay with preloaded state. The viewer uses the CPU reference renderer at 512 × 288. It does not measure physical device performance.
+
+### Optional actor for scale
+
+Pass the directory of a clothed neutral pair as the third argument to include a standing reference on the sidewalk.
+
+```sh
+node viewer/build.ts out/block out/review-with-actor out/neutral-pair
+```
+
+The builder validates both resources and rigs, checks Resurrect 64 colors and clothing regions, then embeds a single rig and a one-resource manifest in the viewer. It copies only the second actor's verified splat buffer as `scene/scale.bin`. The checks use the neutral export's region tags and coverage conventions. Review the actual appearance before distribution. No speech, behavior file or extra assets are copied.
+
+**Actor** shows the reference at its exported height. Pause and toggle it to compare the same moment with and without the figure. The pose uses the simulation clock and sidewalk support. The reference shares scene lighting and depth while leaving movement, door operation, damage and replay unchanged.

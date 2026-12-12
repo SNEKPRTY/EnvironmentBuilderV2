@@ -2,8 +2,10 @@ import { weather } from '../src/weather.ts'
 import { advanceInspector, eyeHeight, walkActor } from './walk.ts'
 import { loadScene } from '@automataframework/splat'
 import { render3d, type Draw3d } from '@automataframework/splat/browser'
-import { World, type Vec3, type WorldBlock } from '@portable-scene/player'
+import { palette } from './palette.ts'
+import { World, solvePose, skinCloud, type Rig, type Cloud, type Vec3, type WorldBlock } from '@portable-scene/player'
 
+declare const REFERENCE: {manifest:unknown,rig:Rig} | null
 declare const PACKAGE_HASH: string
 declare const WORLD_HASH: string
 
@@ -19,9 +21,6 @@ const cameras: Camera[] = [
   {label:'Walk',id:'sidewalk',eye:[-3.4,eyeHeight,0.7],target:[-3.4,1.52,4],fov:1.1},
 ]
 const canopy: Camera = {label:'Market frontage',id:'sidewalk',eye:[-5.5,1.7,-2],target:[-6,1.85,4],fov:0.86}
-
-// Kerrie Lake's Resurrect 64, applied after lighting on the native art grid.
-const palette = '2e222f 3e3546 625565 966c6c ab947a 694f62 7f708a 9babb2 c7dcd0 ffffff 6e2727 b33831 ea4f36 f57d4a ae2334 e83b3b fb6b1d f79617 f9c22b 7a3045 9e4539 cd683d e6904e fbb954 4c3e24 676633 a2a947 d5e04b fbff86 165a4c 239063 1ebc73 91db69 cddf6c 313638 374e4a 547e64 92a984 b2ba90 0b5e65 0b8a8f 0eaf9b 30e1b9 8ff8e2 323353 484a77 4d65b4 4d9be6 8fd3ff 45293f 6b3e75 905ea9 a884f3 eaaded 753c54 a24b6f cf657f ed8099 831c5d c32454 f04f78 f68181 fca790 fdcbb0'.split(' ').map(x=>parseInt(x,16))
 
 function el<T extends HTMLElement = HTMLElement>(id:string) {
   return document.getElementById(id) as T
@@ -57,6 +56,14 @@ async function start() {
   const block: WorldBlock = JSON.parse(new TextDecoder().decode(raw))
   const scene = await loadScene(await read('manifest.json'),read)
   if (scene.packageHash!==PACKAGE_HASH) throw new Error('Package hash mismatch')
+  const actor = el<HTMLInputElement>('actor')
+  const reference = REFERENCE && await loadScene(REFERENCE.manifest,read)
+  const model = reference?.clouds.get('scale')
+  let posed: Cloud | undefined
+  if (model && REFERENCE) {
+    el('actor-control').hidden=false
+    el('actor-size').textContent=REFERENCE.rig.height.toFixed(2)+' m'
+  }
   const {instances,resources} = scene.manifest
   const total = resources.reduce((n,r)=>n+r.count,0)
   el('totals').textContent = block.sectors.length+' sectors  ·  '+format(total)+' splats'
@@ -194,6 +201,7 @@ async function start() {
   el('pause').onclick = ()=>pause(!paused)
   el('reframe').onclick = ()=>choose(home)
   el('level').onclick = ()=>{upper=!upper; map();dirty=true}
+  actor.onchange = ()=>{dirty=true}
   light.onchange = ()=>{dirty=true}
   const doors = el('doors')
   doors.onclick = ()=>{
@@ -257,12 +265,33 @@ async function start() {
     marker.setAttribute('transform','translate('+u+' '+v+') rotate('+Math.atan2(tx-u,v-ty)*180/Math.PI+')')
     const groups: Draw3d[] = []
     const sky = weather(block,world,light.value)
+    const floor = model && actor.checked ? world.query([-.45,.5,1.35]) : undefined
+    const origin = floor?.status==='hit' && floor.surface==='sidewalk' ? floor.point : undefined
     for (const instance of instances) {
       const transform = world.transform(instance.id)
       if (!transform) continue
       if (instance.id==='train') transform[12] = sky.trainX
       const cloud = scene.clouds.get(instance.resource)!
-      groups.push(sky.shade(instance.id,{...cloud,transform}))
+      const lit = sky.shade(instance.id,{...cloud,transform})
+      if (origin && instance.id==='floor-sidewalk') {
+        // Darken the receiving splats in this frame. A second layer at the
+        // same height would disappear behind the paving's larger spheres.
+        const colors = lit.colors.slice()
+        for (let i=0;i<lit.radii.length;i++) {
+          const x=(lit.positions[3*i]-origin[0])/.52, z=(lit.positions[3*i+2]-origin[2])/.34
+          const d=x*x+z*z
+          if (d<1) for (let k=0;k<3;k++) colors[4*i+k]*=.38+.62*d
+        }
+        groups.push({...lit,colors})
+      } else groups.push(lit)
+    }
+    if (model && REFERENCE && origin) {
+      const time=world.tick/60
+      const pose=solvePose(REFERENCE.rig,{position:origin,ground:world.ground(.5),
+        yaw:-2.5,time,idle:1,breath:Math.sin(time*1.7),shift:.12*Math.sin(time),
+        lookAt:[-5+1.6*Math.sin(time*.72),1.56,-5],face:{blink:Math.max(0,1-Math.abs(time%4-2)*9)}})
+      posed=skinCloud(model,pose,posed)
+      groups.push(posed)
     }
     groups.push(...sky.effects)
     for (const id of ['panel','partition']) {
