@@ -1,3 +1,4 @@
+import {trim} from './trim.ts'
 import {courtyard} from './courtyard.ts'
 import {neighbours} from './distance.ts'
 import type { Block } from '../sectors.ts'
@@ -21,6 +22,7 @@ export function generate(block:Block): Assembly[] {
     const [x,z,X,Z]=extents(s)
     const part=(id:string,paint:(p:Paint)=>void)=>group(id,s.region,paint)
     if(s.walkable) part('floor-'+s.id,p=>paving(p,s))
+    if(['grocery','laundry','apartment'].includes(s.id)) part('trim-'+s.id,p=>trim(p,s))
     if(s.id==='courtyard') {
       part('courtyard-service',p=>courtyard(p,s,block.sectors))
     } else if(s.id==='grocery' || s.id==='laundry') {

@@ -27,6 +27,28 @@ function inside(loop:Point[],x:number,z:number) {
   return odd
 }
 
+// Disc splats on a shallow floor leave scallops where one colour ends.
+// Spend extra samples along the last row on each side of a material join.
+// Both rows retain the field radius, avoiding a sunken or broken edge.
+function fittedFloor(p:Paint,s:Sector,shade:(x:number,y:number,z:number)=>number|null) {
+  const [x,z,X,Z]=extents(s)
+  const nx=Math.ceil(6*(X-x)),nz=Math.ceil(6*(Z-z))
+  const dx=(X-x)/nx,dz=(Z-z)/nz
+  const radius=.528*Math.hypot(dx,dz),y=s.floor
+  for(let i=0;i<nx;i++) for(let j=0;j<nz;j++) {
+    const u=x+(i+.5)*dx,v=z+(j+.5)*dz
+    const rgb=shade(u,y,v)
+    if(rgb===null) continue
+    p.dot([u,y,v],radius,rgb)
+    const cross=shade(u+dx,y,v)!==rgb || shade(u-dx,y,v)!==rgb
+    const along=shade(u,y,v+dz)!==rgb || shade(u,y,v-dz)!==rgb
+    for(const t of [1/3,2/3]) {
+      if(cross && j+1<nz && shade(u,y,v+dz)===rgb) p.dot([u,y,v+t*dz],radius,rgb)
+      if(along && i+1<nx && shade(u+dx,y,v)===rgb) p.dot([u+t*dx,y,v],radius,rgb)
+    }
+  }
+}
+
 export function paving(p:Paint,s:Sector) {
   const [x,z,X,Z]=extents(s), y=s.floor
   const road=s.id==='street'||s.id==='rear'
@@ -39,10 +61,10 @@ export function paving(p:Paint,s:Sector) {
         return Math.abs(u%1.28)<.255 ? c.iron : c.steel
       return c.slate
     }
-    if(tile) return (Math.floor((u-x)/1.15)+Math.floor((v-z)/1.15))%2 ? c.chalk : c.silver
-    if(wood) return Math.floor((u-x)/.55)%3===1?c.rust:c.sand
+    if(tile) return (Math.floor(u-x)+Math.floor(v-z))%2 ? c.chalk : c.silver
+    if(wood) return Math.floor((u-x)/.5)%3===1?c.rust:c.sand
     if(edge) {
-      const join=(u-x+v*.125)/1.62
+      const join=(u-x)/1.64
       const slab=(v-z)/1.64
       if (v>Z-.28) return c.grey
       if (Math.abs(join-Math.round(join))<.046||Math.abs(slab-Math.round(slab))<.046) return c.grey
@@ -53,12 +75,17 @@ export function paving(p:Paint,s:Sector) {
   const step=s.kind==='step'?.14:edge?.165:road?.28:.23
   const [dx,dz]=s.slope??[0,0]
   const start=y+(x-s.loop[0][0])*dx+(z-s.loop[0][1])*dz
-  p.sheet([x,start,z],[0,(Z-z)*dz,Z-z],[X-x,(X-x)*dx,0],shade,step)
+  if(s.kind==='interior' && !s.slope && !s.holes?.length) fittedFloor(p,s,shade)
+  else p.sheet([x,start,z],[0,(Z-z)*dz,Z-z],[X-x,(X-x)*dx,0],shade,step)
   if(s.kind==='step') {
     p.sheet([x,y-.2,z],[0,.2,0],[X-x,0,0],c.plum,.095)
     p.line([x,y+.009,z],[X,y+.009,z],.023,c.amber)
   }
   if (road) {
+    if(s.id==='street') {
+      const pitch=(Z-z)/Math.ceil((Z-z)/step)
+      for(let i=x+.05;i<X;i+=.068) p.dot([i,y,Z-.5*pitch],.212,c.slate)
+    }
     for(let i=x+.8;i<X-2;i+=3.6) p.line([i,y+.02,z+3.5],[i+1.85,y+.02,z+3.5],.071,c.amber)
     for (const curb of [x+.5,X-5]) for(let i=0;i<6;i++) {
       p.sheet([curb,y+.018,z+.75+i],[0,0,.42],[4.2,0,0],c.chalk,.19)

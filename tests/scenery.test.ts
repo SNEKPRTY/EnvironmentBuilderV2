@@ -229,3 +229,29 @@ test('drawn paving follows the physical grade around a courtyard opening', () =>
     assert.ok(x<=3 || x>=5 || z<=15 || z>=17)
   }
 })
+
+test('interior paving samples long joins more densely than the centers of tiles and boards', () => {
+  const scene=generate(compileBlock(queens()))
+  for(const id of ['grocery','laundry','apartment']) {
+    const floor=part(scene,'floor-'+id)
+    assert.ok(floor.radii.every(r=>r<.13))
+    const counts=new Map<number,number>()
+    for(let i=0;i<floor.radii.length;i++) {
+      const x=floor.positions[3*i]
+      counts.set(x,(counts.get(x)??0)+1)
+    }
+    assert.ok(Math.max(...counts.values())>=120)
+    assert.ok(floor.radii.length<8000)
+  }
+})
+
+test('interior details follow each room, preserve openings, and keep a bounded footprint', () => {
+  const scene=generate(compileBlock(queens()))
+  for(const id of ['grocery','laundry','apartment']) {
+    const details=part(scene,'trim-'+id)
+    assert.equal(details.region,id)
+    assert.ok(details.radii.length>200 && details.radii.length<5500)
+    assert.ok(limits(details,2)[0]>4)
+    assert.ok(limits(details,1)[0]>(id==='apartment'?3.2:.12))
+  }
+})
