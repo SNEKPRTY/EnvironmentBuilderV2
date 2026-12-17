@@ -1,43 +1,96 @@
 # EnvironmentBuilder V2
 
-The authoring source is an editable sector document. The Orchard Avenue example combines a Queens street under elevated rail with three enterable spaces, a grocery, a laundromat and an upstairs apartment. Compile the block into spherical splats and a separate simulation description. The read-only viewer preloads everything. Streaming policy belongs to the consumer.
+EnvironmentBuilder compiles **Build-style sector plans** into walkable 3D scenes. Define rooms, elevations, openings and props in JSON. The TypeScript compiler produces textured geometry, portable spherical splats, baked vertex lighting and a separate simulation model.
 
-## Build a sector plan
+| [Daylight Gallery](data/gallery.json) | [Orchard Avenue](src/block.ts) |
+| --- | --- |
+| ![A tiled gallery lit through two windows and an open entrance](docs/images/daylight-gallery.png) | ![Brick apartments above a grocery and laundromat on Orchard Avenue](docs/images/orchard-avenue.png) |
+| A two-sector JSON example with an L-shaped atrium, terrace and two authored lights. | A 33-sector Queens block with furnished interiors, elevated rail and a scripted damage test. |
 
-Start from [the independent gallery plan](data/gallery.json). After installing the dependencies below, choose fresh output paths and run
+Both images are native 512 × 288 frames from the Automata viewer.
 
-```sh
-mkdir -p out
-node tools/build.ts out/gallery data/gallery.json
-node viewer/build.ts out/gallery out/gallery-viewer --profile automata
-npm run dev -- out/gallery 5175 --profile snekprty
-```
+## Compile a scene
 
-Open [the gallery](http://127.0.0.1:5175/) and use **Hybrid** or add `?hybrid` for the CRT/LCD display. The studio inspector's **Vertex lighting** checkbox compares the same view with the interpolated lighting on or off.
-
-- A JSON plan defaults to `preset: "sectors"`. Its floors, walls, portals, box pieces, portable splats, cameras, weather and shadow bounds come from the plan. Omitting the file builds Orchard with its own scenery, scripted actions and light rig. Supply `--anatomy <directory>` to the scene build for a custom blueprint catalog. Pass the same flag to the dev server to watch live blueprint edits.
-- Each interior gets an automatic ceiling light by default. Set `lights: []` to disable it or provide a list like the one in the gallery. X and Z offsets are measured in metres from the first polygon vertex. Y is height above the floor at that position. Colors are packed RGB integers. Radius is in metres and `coneDown` ranges from 0 to 1. The WebGL light pass supports 32 simultaneous lights.
-- The build writes `vertex-light.v1.bin` with one sky visibility byte per packed vertex and a checksum covering the scene, surfaces, anatomy and samples. Both WebGL profiles apply the current sun and weather to this field. Old blocks and live anatomy edits compute the field on load. Rebuild the block after editing the plan.
-- Run `node --test tests/pipeline.test.ts` to check deterministic output, changing names and coordinates, automatic and authored lamps, covered areas and baked versus live visibility.
-
-## Build and inspect
-
-Use Node 24 and local tarballs for the generic renderer and the portable simulation player. The authoring install pins Ink Studio at 160d39bcac8611aa61f26c2be9791e5748462cb0 for procedural soft shapes. It is used during compilation.
+Use **Node.js 24 or newer**, npm and Git. From the repository root, run
 
 ```sh
 npm ci --ignore-scripts
-npm install --no-save ../evidence/packages/automataframework-splat-0.0.1.tgz ../evidence/packages/portable-scene-player-1.0.0.tgz
-npm run check
-npm test
 mkdir -p out
-node tools/build.ts out/block
-node viewer/build.ts out/block out/viewer
-python3 -m http.server 8081 --bind 127.0.0.1 --directory out/viewer
+node tools/build.ts out/gallery data/gallery.json
 ```
 
-Choose new output paths. See [inspection controls](viewer/README.md) for the sector map, walkthrough and damage test.
+The gallery builds with the dependencies in this repository's lockfile. Check `out/gallery/manifest.json` for the five assemblies and their resource hashes. For the full Orchard example, run `node tools/build.ts out/orchard` without a plan argument.
 
-- Edit src/block.ts or provide a compatible JSON document after the output directory to tools/build.ts. Sector validation checks the floor and ceiling ranges, portal adjacency and reachability. The example's dressing, addresses and walkthrough rely on its named sectors.
-- src/scenery and src/interiors.ts create streets, train, interiors, fittings, lettering and material details. src/pack.ts writes the hashed geometry and manifest. The neutral simulation data lives in world.json.
-- Compare the generated world-trace.json with a host's streamed route, including the saved state during a falling section. The world revision can remain identical when only visual detail changes. Use the manifest fingerprint to identify the exact build.
-- Known limitations include section-level failure, event storage for marks, fixed bounds for some animated scenery, five weather presets and incomplete per-resource quality levels. Device budgets require measurement in the consuming application.
+Choose a **new output directory** for each build. The compiler leaves existing builds intact. After editing a plan, rebuild it and point the viewer at the new directory.
+
+## Inspect it in a browser
+
+The viewer, type checks and full test suite require two local package archives. They are distributed separately from this repository. Set `PKG_DIR` to the directory containing both files.
+
+```sh
+PKG_DIR=../evidence/packages
+npm install --no-save --ignore-scripts \
+  "$PKG_DIR/automataframework-splat-0.0.1.tgz" \
+  "$PKG_DIR/portable-scene-player-1.0.0.tgz"
+npm run dev -- out/gallery 5175 --profile automata
+```
+
+Open [the local viewer](http://127.0.0.1:5175/). Choose **Atrium** or **Terrace**, drag to orbit, or select **Walk** and use WASD. Switch between day, dusk, night, rain and fog. **Hybrid** toggles CRT/LCD reconstruction over the native frame. Append `?hybrid` to start with it enabled.
+
+- **Automata** is the default profile. It uses procedural materials and the Resurrect 64 palette. Its browser bundle excludes the studio renderer, texture atlases and cast.
+- **SNEKPRTY** adds the studio inspector, image-generated materials, the DUEL palette and optional cast support. Run `npm run dev -- out/gallery 5175 --profile snekprty` to compare vertex lighting, surface and splat passes, and sun settings.
+
+To export a self-contained viewer, build into another new directory and serve it over HTTP.
+
+```sh
+node viewer/build.ts out/gallery out/gallery-viewer --profile automata
+python3 -m http.server 8080 --bind 127.0.0.1 --directory out/gallery-viewer
+```
+
+Open [the static export](http://127.0.0.1:8080/). See the [viewer guide](viewer/README.md) for Orchard's traversal, damage replay and actor controls.
+
+## Author another environment
+
+Copy [the gallery plan](data/gallery.json) and give it a new `id`. A plain JSON plan uses the `sectors` preset. Orchard's shop dressing, train, scripted events and tour are confined to its example preset.
+
+1. **Draw sectors.** Use metres and counterclockwise `[x, z]` loops with clockwise holes. Give each sector a region, material, floor, ceiling and walkability. Use `slope` and `ceilingSlope` for inclined planes.
+2. **Connect rooms.** Place portal endpoints on a shared wall. Set the walkable `start` sector and list destinations in `required`. The compiler checks geometry, clearance and reachability.
+3. **Add detail.** Place box pieces with `[minX, minY, minZ, maxX, maxY, maxZ]` bounds. For detailed meshes, pass `--anatomy <directory>` to the compiler with a [blueprint catalog](data/anatomy/manifest.json). Pass the same flag to the dev server to watch blueprint edits.
+4. **Set the lights.** Omit `lights` on an interior for an automatic ceiling light. Use `"lights": []` to leave it unlit by local emitters, or supply a list of lights like this one.
+
+```json
+{
+  "offset": [2.3, 3.6, 4.7],
+  "color": 16757867,
+  "radius": 6.3,
+  "intensity": 1.8,
+  "coneDown": 0.4
+}
+```
+
+X and Z offsets start at the sector's first vertex. Y measures height above the local floor. Color is a packed RGB integer, radius is in metres and `coneDown` ranges from 0 to 1. WebGL supports 32 simultaneous point lights.
+
+## Build outputs
+
+| File | Purpose |
+| --- | --- |
+| `world.json` | Validated sectors, portals, pieces, routes, region bounds and world revision. |
+| `manifest.json` and assembly `.bin` files | Splat positions, normals, radii and colors, grouped into hashed resources. |
+| `surfaces.json` | Material assignments, UVs, triangulated floors and ceilings, and walls split at openings. |
+| `vertex-light.v1.bin` | One sky visibility byte per packed vertex, with a checksum covering the scene, surfaces, anatomy and samples. |
+| `anatomy.bin` | Optional detailed mesh groups compiled from blueprints. |
+| `world-trace.json` | Viewer export of simulation state and replay data for the selected scene. |
+
+The WebGL viewer colors the baked visibility field using the current sun and weather. Older blocks and live anatomy edits compute visibility on load. The viewer preloads the scene. A consuming game controls streaming and simulation time.
+
+## Verify changes
+
+```sh
+npm run check
+npm test
+node --test tests/pipeline.test.ts
+```
+
+The [pipeline tests](tests/pipeline.test.ts) also run in the full suite. They move and rename a scene, verify deterministic output, check rain and skylight through a roof opening, and compare baked lighting with live sampling.
+
+The authoring toolkit uses a pinned revision of [Ink Studio](https://github.com/siliconjungle/shapeshift-labs-ink-studio/tree/160d39bcac8611aa61f26c2be9791e5748462cb0). The [sector schema](src/sectors.ts), [surface compiler](src/surfaces.ts) and [lighting sampler](src/render/gl/vertex-light.ts) are the main entry points for extending the pipeline.
