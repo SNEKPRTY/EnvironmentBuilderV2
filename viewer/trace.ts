@@ -1,9 +1,20 @@
+import { startSector, usesOrchard } from '../src/scene.ts'
 import { createHash } from 'node:crypto'
 import { World, type WorldBlock } from '@portable-scene/player'
 
 /** Preloaded reference for host replays across a region boundary. */
 export function trace(data: WorldBlock, fingerprint: string) {
   const world = new World(data)
+  if (!usesOrchard(data)) {
+    const start = startSector(data)
+    const state = world.snapshot()
+    const frame = {
+      tick: state.tick, revision: state.revision, region: start.region, changes: [], contacts: state.contacts,
+      route: [start.id], stateHash: createHash('sha256').update(JSON.stringify(state)).digest('hex'),
+    }
+    return { world: data.revision, fingerprint, actions: [], actors: [], actorFromTick: 0, actorUntilTick: 0,
+      interrupted: state, frames: [frame], final: state }
+  }
   const frames = []
   const actors = [{id:'visitor',position:[-6,0,3] as [number,number,number],height:1.75,radius:0.3}]
   const parts = data.pieces.filter(p => ['support','canopy','panel','partition','door'].includes(p.kind))

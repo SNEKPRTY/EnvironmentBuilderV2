@@ -1,6 +1,6 @@
 import type { Vec3, World, WorldBlock } from '@portable-scene/player'
 import { Paint, type Assembly } from '../src/scenery/paint.ts'
-import { c } from '../src/scenery/street.ts'
+import { c } from '../src/scenery/colors.ts'
 
 type Piece = WorldBlock['pieces'][number]
 type Event = ReturnType<World['snapshot']>['events'][number]

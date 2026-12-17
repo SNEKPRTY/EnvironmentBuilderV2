@@ -1,0 +1,2428 @@
+{
+  "version": 1,
+  "prefabs": {
+    "pendant-lamp": {
+      "params": {
+        "cx": 0,
+        "ceilingY": 3.0,
+        "cz": 0,
+        "drop": 0.55,
+        "shadeR": 0.22,
+        "shadeH": 0.15,
+        "shadeTint": "$teal",
+        "metalTint": "$iron",
+        "bulbTint": "$warmGlow"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "shadeBotY": "ceilingY - drop",
+            "shadeTopY": "shadeBotY + shadeH",
+            "collarTopY": "shadeTopY + 0.058"
+          }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "ceilingY", "cz"],
+          "axis": "y",
+          "profile": [
+            [-0.042, 0.016],
+            [-0.032, 0.022],
+            [-0.032, 0.038],
+            [-0.014, 0.072],
+            [-0.008, 0.078],
+            [0, 0.078]
+          ],
+          "segments": 16,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "iron", "tint": "@metalTint" }
+        },
+        {
+          "op": "fasteners",
+          "points": [
+            ["cx - 0.056", "ceilingY - 0.012", "cz"],
+            ["cx + 0.056", "ceilingY - 0.012", "cz"]
+          ],
+          "axis": "y",
+          "radius": 0.007,
+          "height": 0.012,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "collarTopY - 0.006", "cz"],
+          "axis": "y",
+          "profile": [
+            [0, 0.011],
+            ["ceilingY - collarTopY - 0.034", 0.011]
+          ],
+          "segments": 10,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "iron", "tint": "@metalTint" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "shadeTopY - 0.006", "cz"],
+          "axis": "y",
+          "profile": [
+            [0, 0.038],
+            [0.026, 0.034],
+            [0.026, 0.024],
+            [0.054, 0.020],
+            [0.054, 0.015],
+            [0.064, 0.015]
+          ],
+          "segments": 12,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "shadeBotY", "cz"],
+          "axis": "y",
+          "profile": [
+            [0.008, "shadeR"],
+            ["shadeH * 0.35", "shadeR * 0.72"],
+            ["shadeH * 0.72", "shadeR * 0.36"],
+            ["shadeH", 0.038],
+            ["shadeH", 0.026],
+            ["shadeH - 0.012", 0.032],
+            [0.012, "shadeR - 0.018"],
+            [0, "shadeR - 0.014"],
+            [0, "shadeR - 0.005"],
+            [0.008, "shadeR"]
+          ],
+          "segments": 20,
+          "style": { "finish": "enamel", "tint": "@shadeTint" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "shadeTopY", "cz"],
+          "axis": "y",
+          "profile": [
+            [-0.105, 0],
+            [-0.097, 0.026],
+            [-0.078, 0.044],
+            [-0.054, 0.046],
+            [-0.028, 0.028],
+            [0.002, 0.018]
+          ],
+          "segments": 14,
+          "capStart": false,
+          "capEnd": true,
+          "style": { "finish": "emissive", "tint": "@bulbTint", "emissive": 0.9 }
+        }
+      ]
+    },
+    "gooseneck-lamp": {
+      "params": {
+        "cx": 0,
+        "cy": 3.86,
+        "wallZ": 4.0,
+        "dir": -1,
+        "reach": 0.54,
+        "drop": 0.10,
+        "shadeR": 0.18,
+        "armTint": "$iron",
+        "shadeTint": "$pine",
+        "bulbTint": "$warmGlow"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "headZ": "wallZ + dir * reach",
+            "neckY": "cy - drop"
+          }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "cy", "wallZ"],
+          "axis": "z",
+          "profile": [
+            [0, 0.088],
+            ["dir * 0.012", 0.088],
+            ["dir * 0.016", 0.080],
+            ["dir * 0.024", 0.052],
+            ["dir * 0.036", 0.030]
+          ],
+          "segments": 16,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "iron", "tint": "@armTint" }
+        },
+        {
+          "op": "fasteners",
+          "points": [
+            ["cx - 0.044", "cy - 0.044", "wallZ + dir * 0.013"],
+            ["cx + 0.044", "cy - 0.044", "wallZ + dir * 0.013"],
+            ["cx - 0.044", "cy + 0.044", "wallZ + dir * 0.013"],
+            ["cx + 0.044", "cy + 0.044", "wallZ + dir * 0.013"]
+          ],
+          "axis": "z",
+          "radius": 0.008,
+          "height": 0.012,
+          "style": { "finish": "steel", "tint": "$steelLight" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx", "cy", "wallZ + dir * 0.020"],
+            ["cx", "cy + 0.07", "wallZ + dir * reach * 0.16"],
+            ["cx", "cy + 0.15", "wallZ + dir * reach * 0.36"],
+            ["cx", "cy + 0.19", "wallZ + dir * reach * 0.58"],
+            ["cx", "cy + 0.18", "wallZ + dir * reach * 0.78"],
+            ["cx", "cy + 0.12", "wallZ + dir * reach * 0.93"],
+            ["cx", "cy + 0.03", "headZ"],
+            ["cx", "neckY + 0.018", "headZ"]
+          ],
+          "radius": 0.016,
+          "segments": 10,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "iron", "tint": "@armTint" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "neckY - 0.015", "headZ"],
+          "axis": "y",
+          "profile": [
+            [0, 0.036],
+            [0.026, 0.034],
+            [0.026, 0.024],
+            [0.052, 0.022]
+          ],
+          "segments": 12,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "neckY - 0.125", "headZ"],
+          "axis": "y",
+          "profile": [
+            [0.014, "shadeR"],
+            [0.055, "shadeR * 0.62"],
+            [0.105, 0.044],
+            [0.125, 0.038],
+            [0.125, 0.028],
+            [0.105, 0.030],
+            [0.055, "shadeR * 0.54"],
+            [0.010, "shadeR - 0.015"],
+            [0, "shadeR - 0.008"],
+            [0.002, "shadeR"],
+            [0.014, "shadeR"]
+          ],
+          "segments": 18,
+          "style": { "finish": "enamel", "tint": "@shadeTint" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "neckY - 0.012", "headZ"],
+          "axis": "y",
+          "profile": [
+            [-0.092, 0],
+            [-0.084, 0.024],
+            [-0.068, 0.038],
+            [-0.046, 0.040],
+            [-0.024, 0.025],
+            [0.002, 0.018]
+          ],
+          "segments": 12,
+          "capStart": false,
+          "capEnd": true,
+          "style": { "finish": "emissive", "tint": "@bulbTint", "emissive": 0.92 }
+        }
+      ]
+    },
+    "window-bay": {
+      "params": {
+        "cx": 0,
+        "y0": 0.8,
+        "wallZ": 4.0,
+        "w": 1.6,
+        "h": 1.74,
+        "dir": -1,
+        "isLit": 0,
+        "frameTint": "$timberDark",
+        "sillTint": "$limestone",
+        "glassTint": "$glassTint",
+        "glassDarkTint": "$glassDark"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "x0": "cx - w * 0.5",
+            "x1": "cx + w * 0.5",
+            "y1": "y0 + h",
+            "transomY": "y0 + h * 0.52",
+            "casingFront": "wallZ + dir * 0.055",
+            "casingBack": "wallZ - dir * 0.045",
+            "sashFront": "wallZ + dir * 0.005",
+            "sashBack": "wallZ - dir * 0.055",
+            "glassFront": "wallZ - dir * 0.016",
+            "glassBack": "wallZ - dir * 0.032",
+            "paneLX0": "x0 + 0.10",
+            "paneLX1": "cx - 0.022",
+            "paneRX0": "cx + 0.022",
+            "paneRX1": "x1 - 0.10",
+            "paneBY0": "y0 + 0.10",
+            "paneBY1": "transomY - 0.028",
+            "paneTY0": "transomY + 0.028",
+            "paneTY1": "y1 - 0.10"
+          }
+        },
+        {
+          "op": "wedge",
+          "bounds": ["x0 - 0.08", "y0 - 0.09", "wallZ - dir * 0.04", "x1 + 0.08", "y0 + 0.01", "wallZ + dir * 0.14"],
+          "slopeAxis": "z",
+          "slopeTop": [
+            "dir < 0 ? y0 - 0.03 : y0 + 0.01",
+            "dir < 0 ? y0 + 0.01 : y0 - 0.03"
+          ],
+          "style": { "finish": "concrete", "tint": "@sillTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 - 0.05", "y0 - 0.125", "wallZ - dir * 0.01", "x1 + 0.05", "y0 - 0.088", "wallZ + dir * 0.09"],
+          "style": { "finish": "concrete", "tint": "@sillTint" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0 - 0.09", "y1 - 0.01", "wallZ - dir * 0.04", "x1 + 0.09", "y1 + 0.13", "wallZ + dir * 0.12"],
+          "bevel": 0.02,
+          "style": { "finish": "concrete", "tint": "@sillTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.09", "y1 - 0.02", "wallZ + dir * 0.01", "cx + 0.09", "y1 + 0.16", "wallZ + dir * 0.14"],
+          "style": { "finish": "concrete", "tint": "@sillTint" }
+        },
+        {
+          "op": "frame",
+          "bounds": ["x0", "y0", "casingFront", "x1", "y1", "casingBack"],
+          "thickness": 0.072,
+          "style": { "finish": "timber", "tint": "@frameTint" }
+        },
+        {
+          "op": "frame",
+          "bounds": ["x0 + 0.064", "y0 + 0.064", "sashFront", "x1 - 0.064", "y1 - 0.064", "sashBack"],
+          "thickness": 0.042,
+          "style": { "finish": "timber", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.06", "transomY - 0.028", "wallZ - dir * 0.055", "x1 - 0.06", "transomY + 0.028", "wallZ + dir * 0.012"],
+          "style": { "finish": "timber", "tint": "@frameTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.022", "transomY + 0.025", "wallZ - dir * 0.052", "cx + 0.022", "y1 - 0.064", "wallZ + dir * 0.004"],
+          "style": { "finish": "timber", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.022", "y0 + 0.064", "wallZ - dir * 0.052", "cx + 0.022", "transomY - 0.025", "wallZ + dir * 0.004"],
+          "style": { "finish": "timber", "tint": "$steelDark" }
+        },
+        {
+          "op": "if",
+          "test": "isLit > 0",
+          "then": [
+            {
+              "op": "box",
+              "bounds": ["paneLX0", "paneBY0", "wallZ - dir * 0.072", "paneRX1", "paneTY1", "wallZ - dir * 0.058"],
+              "style": { "finish": "emissive", "tint": "$warmGlow", "emissive": 0.65 }
+            },
+            {
+              "op": "box",
+              "bounds": ["paneLX0", "paneBY0", "glassFront", "paneLX1", "paneBY1", "glassBack"],
+              "style": { "finish": "glass", "tint": "$amber", "opacity": 0.36 }
+            },
+            {
+              "op": "box",
+              "bounds": ["paneRX0", "paneBY0", "glassFront", "paneRX1", "paneBY1", "glassBack"],
+              "style": { "finish": "glass", "tint": "$amber", "opacity": 0.36 }
+            },
+            {
+              "op": "box",
+              "bounds": ["paneLX0", "paneTY0", "glassFront", "paneLX1", "paneTY1", "glassBack"],
+              "style": { "finish": "glass", "tint": "$amber", "opacity": 0.36 }
+            },
+            {
+              "op": "box",
+              "bounds": ["paneRX0", "paneTY0", "glassFront", "paneRX1", "paneTY1", "glassBack"],
+              "style": { "finish": "glass", "tint": "$amber", "opacity": 0.36 }
+            }
+          ],
+          "else": [
+            {
+              "op": "box",
+              "bounds": ["paneLX0", "paneBY0", "wallZ - dir * 0.072", "paneRX1", "paneTY1", "wallZ - dir * 0.058"],
+              "style": { "finish": "steel", "tint": "@glassDarkTint" }
+            },
+            {
+              "op": "box",
+              "bounds": ["paneLX0", "paneBY0", "glassFront", "paneLX1", "paneBY1", "glassBack"],
+              "style": { "finish": "glass", "tint": "@glassTint", "opacity": 0.45 }
+            },
+            {
+              "op": "box",
+              "bounds": ["paneRX0", "paneBY0", "glassFront", "paneRX1", "paneBY1", "glassBack"],
+              "style": { "finish": "glass", "tint": "@glassTint", "opacity": 0.45 }
+            },
+            {
+              "op": "box",
+              "bounds": ["paneLX0", "paneTY0", "glassFront", "paneLX1", "paneTY1", "glassBack"],
+              "style": { "finish": "glass", "tint": "@glassTint", "opacity": 0.45 }
+            },
+            {
+              "op": "box",
+              "bounds": ["paneRX0", "paneTY0", "glassFront", "paneRX1", "paneTY1", "glassBack"],
+              "style": { "finish": "glass", "tint": "@glassTint", "opacity": 0.45 }
+            }
+          ]
+        }
+      ]
+    },
+    "window-ac": {
+      "params": {
+        "cx": 0,
+        "y0": 0.8,
+        "wallZ": 4.0,
+        "w": 0.68,
+        "h": 0.42,
+        "d": 0.44,
+        "dir": -1,
+        "bodyTint": "$enamelCream",
+        "grilleTint": "$steelLight",
+        "accentTint": "$steelDark"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "x0": "cx - w * 0.5",
+            "x1": "cx + w * 0.5",
+            "y1": "y0 + h",
+            "frontZ": "wallZ + dir * d",
+            "ctrlX0": "cx + w * 0.21",
+            "ctrlX1": "cx + w * 0.46",
+            "ctrlCX": "cx + w * 0.335"
+          }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 - 0.03", "y0", "wallZ + dir * 0.008", "x1 + 0.03", "y1 + 0.025", "wallZ + dir * 0.042"],
+          "style": { "finish": "steel", "tint": "@accentTint" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0", "y0", "wallZ + dir * 0.012", "x1", "y1", "frontZ"],
+          "bevel": 0.022,
+          "style": { "finish": "enamel", "tint": "@bodyTint" }
+        },
+        {
+          "op": "louverBank",
+          "bounds": ["x0 + 0.035", "y0 + 0.045", "frontZ - dir * 0.015", "cx + w * 0.18", "y1 - 0.045", "frontZ + dir * 0.012"],
+          "slatCount": 6,
+          "faceAxis": "z",
+          "style": { "finish": "steel", "tint": "@grilleTint" }
+        },
+        {
+          "op": "louverBank",
+          "bounds": ["x0 - 0.008", "y0 + 0.06", "wallZ + dir * 0.08", "x0 + 0.015", "y1 - 0.06", "frontZ - dir * 0.06"],
+          "slatCount": 4,
+          "faceAxis": "x",
+          "style": { "finish": "steel", "tint": "@grilleTint" }
+        },
+        {
+          "op": "louverBank",
+          "bounds": ["x1 - 0.015", "y0 + 0.06", "wallZ + dir * 0.08", "x1 + 0.008", "y1 - 0.06", "frontZ - dir * 0.06"],
+          "slatCount": 4,
+          "faceAxis": "x",
+          "style": { "finish": "steel", "tint": "@grilleTint" }
+        },
+        {
+          "op": "frame",
+          "bounds": ["ctrlX0", "y0 + 0.045", "frontZ - dir * 0.006", "ctrlX1", "y1 - 0.045", "frontZ + dir * 0.012"],
+          "thickness": 0.016,
+          "style": { "finish": "steel", "tint": "@accentTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["ctrlX0 + 0.014", "y0 + 0.059", "frontZ - dir * 0.010", "ctrlX1 - 0.014", "y1 - 0.059", "frontZ + dir * 0.004"],
+          "style": { "finish": "steel", "tint": "$iron" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["ctrlCX", "y0 + h * 0.60", "frontZ + dir * 0.002"],
+          "axis": "z",
+          "profile": [
+            [0, 0.028],
+            ["dir * 0.010", 0.028],
+            ["dir * 0.010", 0.022],
+            ["dir * 0.026", 0.020]
+          ],
+          "segments": 12,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["ctrlCX", "y0 + h * 0.34", "frontZ + dir * 0.002"],
+          "axis": "z",
+          "profile": [
+            [0, 0.020],
+            ["dir * 0.020", 0.018]
+          ],
+          "segments": 12,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$silver" }
+        },
+        {
+          "op": "box",
+          "bounds": ["ctrlCX - 0.025", "y0 + h * 0.76", "frontZ + dir * 0.001", "ctrlCX + 0.025", "y0 + h * 0.80", "frontZ + dir * 0.012"],
+          "style": { "finish": "emissive", "tint": "$ledGreen", "emissive": 0.78 }
+        },
+        {
+          "op": "repeat",
+          "var": "i",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "bx": "cx + (i < 1 ? -w * 0.36 : w * 0.36)"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx - 0.022", "y0 - 0.22", "wallZ + dir * 0.008", "bx + 0.022", "y0", "wallZ + dir * 0.032"],
+              "style": { "finish": "steel", "tint": "@accentTint" }
+            },
+            {
+              "op": "fasteners",
+              "points": [
+                ["bx", "y0 - 0.06", "wallZ + dir * 0.026"],
+                ["bx", "y0 - 0.17", "wallZ + dir * 0.026"]
+              ],
+              "axis": "z",
+              "radius": 0.009,
+              "height": 0.010,
+              "style": { "finish": "chrome", "tint": "$silver" }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx - 0.022", "y0 - 0.032", "wallZ + dir * 0.01", "bx + 0.022", "y0 + 0.004", "wallZ + dir * (d - 0.03)"],
+              "style": { "finish": "steel", "tint": "@accentTint" }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["bx", "y0 - 0.19", "wallZ + dir * 0.02"],
+                ["bx", "y0 - 0.02", "wallZ + dir * (d - 0.07)"]
+              ],
+              "radius": 0.017,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "iron", "tint": "$iron" }
+            }
+          ]
+        }
+      ]
+    },
+    "flower-box": {
+      "params": {
+        "cx": 0,
+        "y0": 0.76,
+        "wallZ": 4.0,
+        "w": 1.10,
+        "h": 0.24,
+        "d": 0.30,
+        "dir": -1,
+        "boxTint": "$terracotta",
+        "trimTint": "$timberDark",
+        "bracketTint": "$iron"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "x0": "cx - w * 0.5",
+            "x1": "cx + w * 0.5",
+            "y1": "y0 + h",
+            "boxNear": "wallZ + dir * 0.015",
+            "boxFar": "wallZ + dir * d",
+            "soilTopY": "y1 - 0.020"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "b",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "bx": "cx + (b < 1 ? -w * 0.34 : w * 0.34)"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx - 0.022", "y0 - 0.16", "wallZ + dir * 0.008", "bx + 0.022", "y0 + h * 0.65", "wallZ + dir * 0.030"],
+              "style": { "finish": "iron", "tint": "@bracketTint" }
+            },
+            {
+              "op": "fasteners",
+              "points": [
+                ["bx", "y0 - 0.11", "wallZ + dir * 0.024"],
+                ["bx", "y0 + h * 0.45", "wallZ + dir * 0.024"]
+              ],
+              "axis": "z",
+              "radius": 0.008,
+              "height": 0.010,
+              "style": { "finish": "steel", "tint": "$steelLight" }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx - 0.020", "y0 - 0.026", "wallZ + dir * 0.01", "bx + 0.020", "y0 + 0.004", "boxFar + dir * 0.012"],
+              "style": { "finish": "iron", "tint": "@bracketTint" }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx - 0.020", "y0 - 0.026", "boxFar - dir * 0.014", "bx + 0.020", "y0 + 0.062", "boxFar + dir * 0.012"],
+              "style": { "finish": "iron", "tint": "@bracketTint" }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["bx", "y0 - 0.14", "wallZ + dir * 0.018"],
+                ["bx", "y0 - 0.016", "wallZ + dir * (d * 0.74)"]
+              ],
+              "radius": 0.013,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "iron", "tint": "@bracketTint" }
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0", "y0", "boxNear", "x1", "y1 - 0.036", "boxFar"],
+          "bevel": 0.016,
+          "style": { "finish": "brick", "tint": "@boxTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.06", "y0 + 0.04", "boxFar - dir * 0.01", "x1 - 0.06", "y1 - 0.055", "boxFar + dir * 0.014"],
+          "style": { "finish": "timber", "tint": "@trimTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 - 0.024", "y1 - 0.038", "boxNear - dir * 0.012", "x1 + 0.024", "y1", "boxNear + dir * 0.034"],
+          "style": { "finish": "timber", "tint": "@trimTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 - 0.024", "y1 - 0.038", "boxFar - dir * 0.034", "x1 + 0.024", "y1", "boxFar + dir * 0.020"],
+          "style": { "finish": "timber", "tint": "@trimTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 - 0.024", "y1 - 0.038", "boxNear + dir * 0.030", "x0 + 0.032", "y1", "boxFar - dir * 0.030"],
+          "style": { "finish": "timber", "tint": "@trimTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.032", "y1 - 0.038", "boxNear + dir * 0.030", "x1 + 0.024", "y1", "boxFar - dir * 0.030"],
+          "style": { "finish": "timber", "tint": "@trimTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.030", "y1 - 0.075", "boxNear + dir * 0.030", "x1 - 0.030", "soilTopY", "boxFar - dir * 0.030"],
+          "style": { "finish": "concrete", "tint": "$soil" }
+        },
+        {
+          "op": "repeat",
+          "var": "i",
+          "from": 0,
+          "to": 5,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "px": "cx - w * 0.34 + i * (w * 0.17)",
+                "pz": "wallZ + dir * (d * 0.52 + (i < 1 ? -0.02 : (i < 3 ? 0.025 : -0.015)))",
+                "stemH": "0.10 + (i < 2 ? i * 0.02 : (i < 4 ? 0.03 : 0.01))"
+              }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["px", "soilTopY - 0.03", "pz"],
+                ["px + (i < 2 ? -0.015 : 0.015)", "soilTopY + stemH * 0.6", "pz + dir * 0.015"],
+                ["px + (i < 2 ? -0.03 : 0.03)", "soilTopY + stemH", "pz + dir * 0.03"]
+              ],
+              "radius": 0.011,
+              "segments": 6,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "fabric", "tint": "$pine" }
+            },
+            {
+              "op": "prism",
+              "loop": [
+                ["px - 0.075", "pz"],
+                ["px", "pz - 0.060"],
+                ["px + 0.075", "pz"],
+                ["px", "pz + 0.060"]
+              ],
+              "y0": "soilTopY + 0.01",
+              "y1": "soilTopY + 0.065",
+              "style": { "finish": "fabric", "tint": "$foliage" }
+            },
+            {
+              "op": "prism",
+              "loop": [
+                ["px - 0.055", "pz + dir * 0.02"],
+                ["px + 0.01", "pz + dir * 0.02 - 0.045"],
+                ["px + 0.065", "pz + dir * 0.02"],
+                ["px + 0.01", "pz + dir * 0.02 + 0.045"]
+              ],
+              "y0": "soilTopY + 0.055",
+              "y1": "soilTopY + 0.115",
+              "style": { "finish": "fabric", "tint": "$foliageBright" }
+            },
+            {
+              "op": "if",
+              "test": "(i < 1) || (i > 1 && i < 3) || (i > 3)",
+              "then": [
+                {
+                  "op": "lathe",
+                  "origin": ["px + (i < 2 ? -0.025 : 0.025)", "soilTopY + stemH - 0.01", "pz + dir * 0.025"],
+                  "axis": "y",
+                  "profile": [
+                    [0, 0.012],
+                    [0.022, 0.036],
+                    [0.042, 0.028],
+                    [0.045, 0]
+                  ],
+                  "segments": 8,
+                  "capStart": true,
+                  "capEnd": false,
+                  "style": { "finish": "enamel", "tint": "$pink" }
+                }
+              ],
+              "else": [
+                {
+                  "op": "lathe",
+                  "origin": ["px", "soilTopY + stemH - 0.01", "pz + dir * 0.025"],
+                  "axis": "y",
+                  "profile": [
+                    [0, 0.012],
+                    [0.022, 0.034],
+                    [0.042, 0.026],
+                    [0.045, 0]
+                  ],
+                  "segments": 8,
+                  "capStart": true,
+                  "capEnd": false,
+                  "style": { "finish": "enamel", "tint": "$lemon" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fire-escape-tier": {
+      "params": {
+        "cx": 0,
+        "y0": 3.52,
+        "wallZ": 4.0,
+        "w": 3.8,
+        "d": 0.96,
+        "tierH": 3.0,
+        "railH": 0.92,
+        "dir": -1,
+        "stairDir": 1,
+        "hasStair": 1,
+        "slatCount": 7,
+        "stileCount": 15,
+        "ironTint": "$iron",
+        "steelTint": "$steelDark"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "x0": "cx - w * 0.5",
+            "x1": "cx + w * 0.5",
+            "frontZ": "wallZ + dir * d",
+            "slatZoneStart": "0.08",
+            "slatZoneSpan": "d - 0.16"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "b",
+          "from": 0,
+          "to": 3,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "bx": "cx + (b < 1 ? -w * 0.45 : (b < 2 ? 0 : w * 0.45))"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx - 0.045", "y0 - 0.56", "wallZ - dir * 0.01", "bx + 0.045", "y0 + 0.04", "wallZ + dir * 0.035"],
+              "style": { "finish": "iron", "tint": "@ironTint" }
+            },
+            {
+              "op": "fasteners",
+              "points": [
+                ["bx - 0.025", "y0 - 0.48", "wallZ + dir * 0.036"],
+                ["bx + 0.025", "y0 - 0.48", "wallZ + dir * 0.036"],
+                ["bx - 0.025", "y0 - 0.10", "wallZ + dir * 0.036"],
+                ["bx + 0.025", "y0 - 0.10", "wallZ + dir * 0.036"]
+              ],
+              "axis": "z",
+              "radius": 0.012,
+              "height": 0.016,
+              "style": { "finish": "steel", "tint": "$steelLight" }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx - 0.036", "y0 - 0.07", "wallZ + dir * 0.02", "bx + 0.036", "y0 - 0.005", "frontZ"],
+              "style": { "finish": "iron", "tint": "@ironTint" }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["bx", "y0 - 0.50", "wallZ + dir * 0.03"],
+                ["bx", "y0 - 0.04", "wallZ + dir * (d - 0.08)"]
+              ],
+              "radius": 0.026,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "steel", "tint": "@steelTint" }
+            }
+          ]
+        },
+        {
+          "op": "box",
+          "bounds": ["x0", "y0 - 0.065", "frontZ - dir * 0.045", "x1", "y0 + 0.02", "frontZ"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0", "y0 - 0.065", "wallZ", "x1", "y0 + 0.02", "wallZ + dir * 0.045"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0", "y0 - 0.065", "wallZ + dir * 0.04", "x0 + 0.045", "y0 + 0.02", "frontZ - dir * 0.04"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.045", "y0 - 0.065", "wallZ + dir * 0.04", "x1", "y0 + 0.02", "frontZ - dir * 0.04"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "repeat",
+          "var": "s",
+          "from": 0,
+          "to": "slatCount",
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "sz": "wallZ + dir * (slatZoneStart + (s + 0.5) * (slatZoneSpan / slatCount))"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["x0 + 0.04", "y0 - 0.028", "sz - 0.018", "x1 - 0.04", "y0", "sz + 0.018"],
+              "style": { "finish": "steel", "tint": "@steelTint" }
+            }
+          ]
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - w * 0.24 - 0.02", "y0 - 0.042", "wallZ + dir * 0.04", "cx - w * 0.24 + 0.02", "y0 - 0.012", "frontZ - dir * 0.04"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx + w * 0.24 - 0.02", "y0 - 0.042", "wallZ + dir * 0.04", "cx + w * 0.24 + 0.02", "y0 - 0.012", "frontZ - dir * 0.04"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0", "y0 - 0.04", "frontZ - dir * 0.042", "x0 + 0.042", "y0 + railH + 0.02", "frontZ"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.042", "y0 - 0.04", "frontZ - dir * 0.042", "x1", "y0 + railH + 0.02", "frontZ"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0", "y0 - 0.04", "wallZ", "x0 + 0.042", "y0 + railH + 0.02", "wallZ + dir * 0.042"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.042", "y0 - 0.04", "wallZ", "x1", "y0 + railH + 0.02", "wallZ + dir * 0.042"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0", "y0 + railH - 0.036", "frontZ - dir * 0.038", "x1", "y0 + railH", "frontZ - dir * 0.004"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0", "y0 + railH * 0.50 - 0.016", "frontZ - dir * 0.032", "x1", "y0 + railH * 0.50 + 0.016", "frontZ - dir * 0.008"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.004", "y0 + railH - 0.036", "wallZ + dir * 0.035", "x0 + 0.038", "y0 + railH", "frontZ - dir * 0.035"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.038", "y0 + railH - 0.036", "wallZ + dir * 0.035", "x1 - 0.004", "y0 + railH", "frontZ - dir * 0.035"],
+          "style": { "finish": "iron", "tint": "@ironTint" }
+        },
+        {
+          "op": "repeat",
+          "var": "p",
+          "from": 0,
+          "to": "stileCount",
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "px": "x0 + 0.14 + p * ((w - 0.28) / (stileCount - 1))"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["px - 0.011", "y0", "frontZ - dir * 0.030", "px + 0.011", "y0 + railH - 0.03", "frontZ - dir * 0.010"],
+              "style": { "finish": "steel", "tint": "@steelTint" }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "e",
+          "from": 0,
+          "to": 3,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "ez": "wallZ + dir * ((e + 1) * (d * 0.25))"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["x0 + 0.010", "y0", "ez - 0.010", "x0 + 0.030", "y0 + railH - 0.03", "ez + 0.010"],
+              "style": { "finish": "steel", "tint": "@steelTint" }
+            },
+            {
+              "op": "box",
+              "bounds": ["x1 - 0.030", "y0", "ez - 0.010", "x1 - 0.010", "y0 + railH - 0.03", "ez + 0.010"],
+              "style": { "finish": "steel", "tint": "@steelTint" }
+            }
+          ]
+        },
+        {
+          "op": "if",
+          "test": "hasStair > 0",
+          "then": [
+            {
+              "op": "let",
+              "vars": {
+                "sxStart": "cx + stairDir * (w * 0.34)",
+                "sxEnd": "cx - stairDir * (w * 0.34)",
+                "szOut": "wallZ + dir * (d - 0.09)",
+                "szIn": "wallZ + dir * (d - 0.51)"
+              }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["sxStart", "y0", "szOut"],
+                ["sxEnd", "y0 + tierH", "szOut"]
+              ],
+              "radius": 0.028,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "iron", "tint": "@ironTint" }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["sxStart", "y0", "szIn"],
+                ["sxEnd", "y0 + tierH", "szIn"]
+              ],
+              "radius": 0.028,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "iron", "tint": "@ironTint" }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["sxStart", "y0 + railH * 0.85", "szOut"],
+                ["sxEnd", "y0 + tierH + railH * 0.85", "szOut"]
+              ],
+              "radius": 0.018,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "iron", "tint": "@ironTint" }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["sxStart", "y0 + railH * 0.85", "szIn"],
+                ["sxEnd", "y0 + tierH + railH * 0.85", "szIn"]
+              ],
+              "radius": 0.018,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "iron", "tint": "@ironTint" }
+            },
+            {
+              "op": "repeat",
+              "var": "k",
+              "from": 0,
+              "to": 3,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "kt": "k * 0.5",
+                    "kx": "sxStart + (sxEnd - sxStart) * kt",
+                    "ky": "y0 + tierH * kt"
+                  }
+                },
+                {
+                  "op": "box",
+                  "bounds": ["kx - 0.015", "ky", "szOut - 0.015", "kx + 0.015", "ky + railH * 0.85", "szOut + 0.015"],
+                  "style": { "finish": "iron", "tint": "@ironTint" }
+                },
+                {
+                  "op": "box",
+                  "bounds": ["kx - 0.015", "ky", "szIn - 0.015", "kx + 0.015", "ky + railH * 0.85", "szIn + 0.015"],
+                  "style": { "finish": "iron", "tint": "@ironTint" }
+                }
+              ]
+            },
+            {
+              "op": "repeat",
+              "var": "t",
+              "from": 0,
+              "to": 12,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "tf": "(t + 0.5) / 12",
+                    "tx": "sxStart + (sxEnd - sxStart) * tf",
+                    "ty": "y0 + tierH * tf"
+                  }
+                },
+                {
+                  "op": "box",
+                  "bounds": ["tx - 0.11", "ty - 0.024", "szOut", "tx + 0.11", "ty + 0.004", "szIn"],
+                  "style": { "finish": "steel", "tint": "@steelTint" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "washer-unit": {
+      "params": {
+        "cx": 5.0,
+        "y0": 0.12,
+        "zFront": 10.45,
+        "w": 0.94,
+        "h": 1.38,
+        "d": 1.18,
+        "drumY": 0.78,
+        "isActive": 0,
+        "bodyTint": "$enamelWhite",
+        "consoleTint": "$enamelBlue",
+        "metalTint": "$stainless"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "x0": "cx - w * 0.5",
+            "x1": "cx + w * 0.5",
+            "yPlinthTop": "y0 + 0.115",
+            "yFasciaTop": "y0 + h - 0.24",
+            "yDeckTop": "y0 + h - 0.18",
+            "yTop": "y0 + h",
+            "zBack": "zFront + d",
+            "holeHalf": 0.282
+          }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.04", "y0", "zFront + 0.05", "x0 + 0.12", "y0 + 0.038", "zFront + 0.13"],
+          "style": { "finish": "rubber", "tint": "$rubber" },
+          "name": "washer-foot-fl",
+          "contact": "ground",
+          "expectedY": "y0"
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.12", "y0", "zFront + 0.05", "x1 - 0.04", "y0 + 0.038", "zFront + 0.13"],
+          "style": { "finish": "rubber", "tint": "$rubber" },
+          "name": "washer-foot-fr",
+          "contact": "ground",
+          "expectedY": "y0"
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.04", "y0", "zBack - 0.13", "x0 + 0.12", "y0 + 0.038", "zBack - 0.05"],
+          "style": { "finish": "rubber", "tint": "$rubber" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.12", "y0", "zBack - 0.13", "x1 - 0.04", "y0 + 0.038", "zBack - 0.05"],
+          "style": { "finish": "rubber", "tint": "$rubber" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.025", "y0 + 0.035", "zFront + 0.035", "x1 - 0.025", "yPlinthTop + 0.005", "zBack - 0.025"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "panelWithHole",
+          "bounds": ["x0", "yPlinthTop", "zFront + 0.005", "x1", "yFasciaTop", "zFront + 0.075"],
+          "hole": ["cx - holeHalf", "drumY - holeHalf", "cx + holeHalf", "drumY + holeHalf"],
+          "style": { "finish": "enamel", "tint": "@bodyTint" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0", "yPlinthTop", "zFront + 0.070", "x0 + 0.10", "yFasciaTop", "zBack"],
+          "bevel": 0.018,
+          "style": { "finish": "enamel", "tint": "@bodyTint" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x1 - 0.10", "yPlinthTop", "zFront + 0.070", "x1", "yFasciaTop", "zBack"],
+          "bevel": 0.018,
+          "style": { "finish": "enamel", "tint": "@bodyTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.08", "yPlinthTop", "zFront + 0.52", "x1 - 0.08", "yFasciaTop", "zBack"],
+          "style": { "finish": "enamel", "tint": "@bodyTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.08", "yPlinthTop", "zFront + 0.070", "x1 - 0.08", "yPlinthTop + 0.08", "zFront + 0.54"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.08", "drumY + 0.34", "zFront + 0.070", "x1 - 0.08", "yFasciaTop", "zFront + 0.54"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0", "yFasciaTop - 0.005", "zFront + 0.005", "x1", "yDeckTop", "zBack"],
+          "bevel": 0.016,
+          "style": { "finish": "enamel", "tint": "@bodyTint" }
+        },
+        {
+          "op": "ring",
+          "origin": ["cx", "drumY", "zFront - 0.004"],
+          "axis": "z",
+          "rInner": 0.326,
+          "rOuter": 0.408,
+          "depth": 0.024,
+          "segments": 20,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "ring",
+          "origin": ["cx", "drumY", "zFront - 0.028"],
+          "axis": "z",
+          "rInner": 0.308,
+          "rOuter": 0.338,
+          "depth": 0.068,
+          "segments": 20,
+          "style": { "finish": "rubber", "tint": "$rubber" }
+        },
+        {
+          "op": "ring",
+          "origin": ["cx", "drumY", "zFront - 0.060"],
+          "axis": "z",
+          "rInner": 0.326,
+          "rOuter": 0.394,
+          "depth": 0.040,
+          "segments": 20,
+          "style": { "finish": "chrome", "tint": "@metalTint" }
+        },
+        {
+          "op": "ring",
+          "origin": ["cx", "drumY", "zFront - 0.064"],
+          "axis": "z",
+          "rInner": 0,
+          "rOuter": 0.316,
+          "depth": 0.012,
+          "segments": 20,
+          "style": { "finish": "glass", "tint": "$glassTint", "opacity": 0.28 }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx - 0.372", "drumY - 0.08", "zFront - 0.060"],
+          "axis": "y",
+          "profile": [
+            [0, 0.020],
+            [0.16, 0.020]
+          ],
+          "segments": 10,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.382", "drumY - 0.065", "zFront - 0.060", "cx - 0.352", "drumY - 0.040", "zFront + 0.010"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.382", "drumY + 0.040", "zFront - 0.060", "cx - 0.352", "drumY + 0.065", "zFront + 0.010"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["cx + 0.352", "drumY - 0.055", "zFront - 0.082", "cx + 0.415", "drumY + 0.055", "zFront + 0.010"],
+          "bevel": 0.008,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx + 0.375", "drumY - 0.032", "zFront - 0.088", "cx + 0.398", "drumY + 0.032", "zFront - 0.076"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0 + 0.04", "yFasciaTop + 0.010", "zFront - 0.006", "cx - 0.14", "yDeckTop - 0.015", "zFront + 0.026"],
+          "bevel": 0.006,
+          "style": { "finish": "enamel", "tint": "$chalk" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.08", "yFasciaTop + 0.022", "zFront - 0.022", "cx - 0.18", "yFasciaTop + 0.042", "zFront - 0.002"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "wedge",
+          "bounds": ["x0 + 0.01", "yDeckTop - 0.005", "zFront + 0.012", "x1 - 0.01", "yTop", "zFront + 0.23"],
+          "slopeAxis": "z",
+          "slopeTop": ["yTop - 0.05", "yTop"],
+          "style": { "finish": "enamel", "tint": "@consoleTint" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx + 0.02", "yDeckTop + 0.075", "zFront + 0.022"],
+          "axis": "z",
+          "profile": [
+            [-0.036, 0.032],
+            [-0.014, 0.036],
+            [-0.014, 0.044],
+            [0.010, 0.044]
+          ],
+          "segments": 14,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx + 0.016", "yDeckTop + 0.075", "zFront - 0.018", "cx + 0.024", "yDeckTop + 0.108", "zFront + 0.002"],
+          "style": { "finish": "steel", "tint": "$ink" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.13", "yDeckTop + 0.062", "zFront - 0.002", "cx - 0.08", "yDeckTop + 0.092", "zFront + 0.026"],
+          "style": { "finish": "enamel", "tint": "$chalk" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.06", "yDeckTop + 0.062", "zFront - 0.002", "cx - 0.03", "yDeckTop + 0.092", "zFront + 0.026"],
+          "style": { "finish": "enamel", "tint": "$amber" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx + 0.16", "yDeckTop + 0.058", "zFront + 0.006", "cx + 0.34", "yDeckTop + 0.102", "zFront + 0.036"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "if",
+          "test": "isActive > 0",
+          "then": [
+            {
+              "op": "box",
+              "bounds": ["cx + 0.175", "yDeckTop + 0.066", "zFront - 0.004", "cx + 0.325", "yDeckTop + 0.094", "zFront + 0.016"],
+              "style": { "finish": "emissive", "tint": "$ledGreen", "emissive": 0.92 }
+            }
+          ],
+          "else": [
+            {
+              "op": "box",
+              "bounds": ["cx + 0.175", "yDeckTop + 0.066", "zFront - 0.004", "cx + 0.325", "yDeckTop + 0.094", "zFront + 0.016"],
+              "style": { "finish": "steel", "tint": "$ledIdle", "emissive": 0 }
+            }
+          ]
+        }
+      ]
+    },
+    "washer-rotor": {
+      "params": {
+        "cx": 5.0,
+        "cy": 0.78,
+        "cz": 10.4,
+        "rMax": 0.298,
+        "depth": 0.36,
+        "drumTint": "$stainless",
+        "hubTint": "$steelMid"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "rDrum": "rMax < 0.298 ? rMax : 0.296",
+            "rLip": "rMax < 0.298 ? rMax : 0.298",
+            "baffleR": "rDrum * 0.83",
+            "zStart": "cz + 0.015",
+            "zEnd": "zStart + depth",
+            "hubZ": "zEnd - 0.045"
+          }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "cy", "zStart"],
+          "axis": "z",
+          "profile": [
+            [0.0, "rDrum * 0.86"],
+            [0.0, "rDrum"],
+            ["depth", "rDrum"],
+            ["depth + 0.022", "rDrum * 0.87"],
+            ["depth + 0.024", 0.002],
+            ["depth - 0.006", 0.002],
+            ["depth - 0.006", "rDrum * 0.82"],
+            ["depth - 0.028", "rDrum * 0.935"],
+            [0.018, "rDrum * 0.935"],
+            [0.0, "rDrum * 0.86"]
+          ],
+          "segments": 20,
+          "style": { "finish": "chrome", "tint": "@drumTint" }
+        },
+        {
+          "op": "ring",
+          "origin": ["cx", "cy", "zStart - 0.002"],
+          "axis": "z",
+          "rInner": "rDrum * 0.85",
+          "rOuter": "rLip",
+          "depth": 0.018,
+          "segments": 20,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "ring",
+          "origin": ["cx", "cy", "zStart + depth * 0.34"],
+          "axis": "z",
+          "rInner": "rDrum * 0.90",
+          "rOuter": "rDrum * 0.935",
+          "depth": 0.016,
+          "segments": 20,
+          "style": { "finish": "steel", "tint": "$steelLight" }
+        },
+        {
+          "op": "ring",
+          "origin": ["cx", "cy", "zStart + depth * 0.68"],
+          "axis": "z",
+          "rInner": "rDrum * 0.90",
+          "rOuter": "rDrum * 0.935",
+          "depth": 0.016,
+          "segments": 20,
+          "style": { "finish": "steel", "tint": "$steelLight" }
+        },
+        {
+          "op": "repeat",
+          "var": "i",
+          "from": 0,
+          "to": 3,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "dx": "i < 1 ? 1 : -0.5",
+                "dy": "i < 1 ? 0 : (i < 2 ? 0.866025 : -0.866025)"
+              }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["cx + dx * baffleR", "cy + dy * baffleR", "zStart + 0.022"],
+                ["cx + dx * baffleR", "cy + dy * baffleR", "zEnd - 0.024"]
+              ],
+              "radius": 0.025,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "steel", "tint": "$steelLight" }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["cx + dx * 0.105", "cy + dy * 0.105", "hubZ"],
+                ["cx + dx * baffleR", "cy + dy * baffleR", "hubZ"]
+              ],
+              "radius": 0.019,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "steel", "tint": "@hubTint" }
+            }
+          ]
+        },
+        {
+          "op": "flange",
+          "origin": ["cx", "cy", "hubZ"],
+          "axis": "z",
+          "rInner": 0.036,
+          "rOuter": 0.122,
+          "thickness": 0.024,
+          "bolts": 6,
+          "boltRadius": 0.011,
+          "style": { "finish": "steel", "tint": "@hubTint" },
+          "boltStyle": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "cy", "hubZ - 0.012"],
+          "axis": "z",
+          "profile": [
+            [-0.016, 0],
+            [-0.008, 0.036],
+            [0.016, 0.042]
+          ],
+          "segments": 12,
+          "capStart": false,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        }
+      ]
+    },
+    "checkout-register": {
+      "params": {
+        "cx": 0,
+        "y0": 1.17,
+        "cz": 0,
+        "w": 0.46,
+        "d": 0.38,
+        "bodyTint": "$iron",
+        "deckTint": "$steelLight",
+        "displayTint": "$ledGreen"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "x0": "cx - w * 0.5",
+            "x1": "cx + w * 0.5",
+            "z0": "cz - d * 0.5",
+            "z1": "cz + d * 0.5",
+            "yBaseTop": "y0 + 0.135",
+            "deckX0": "cx - w * 0.46",
+            "deckX1": "cx + w * 0.26",
+            "deckZ0": "cz - d * 0.46",
+            "deckZ1": "cz + d * 0.22",
+            "poleX": "cx + w * 0.06",
+            "poleZ": "cz + d * 0.30"
+          }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.02", "y0", "z0 + 0.02", "x0 + 0.06", "y0 + 0.014", "z0 + 0.06"],
+          "style": { "finish": "rubber", "tint": "$rubber" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.06", "y0", "z0 + 0.02", "x1 - 0.02", "y0 + 0.014", "z0 + 0.06"],
+          "style": { "finish": "rubber", "tint": "$rubber" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.02", "y0", "z1 - 0.06", "x0 + 0.06", "y0 + 0.014", "z1 - 0.02"],
+          "style": { "finish": "rubber", "tint": "$rubber" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.06", "y0", "z1 - 0.06", "x1 - 0.02", "y0 + 0.014", "z1 - 0.02"],
+          "style": { "finish": "rubber", "tint": "$rubber" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0", "y0 + 0.012", "z0", "x1", "yBaseTop", "z1"],
+          "bevel": 0.012,
+          "style": { "finish": "steel", "tint": "@bodyTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.022", "y0 + 0.038", "z0 - 0.008", "x1 - 0.022", "y0 + 0.114", "z0 + 0.006"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.055", "y0 + 0.066", "z0 - 0.018", "cx + 0.055", "y0 + 0.084", "z0 - 0.004"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx + w * 0.34", "y0 + 0.076", "z0 - 0.006"],
+          "axis": "z",
+          "profile": [
+            [-0.010, 0.011],
+            [0.006, 0.011]
+          ],
+          "segments": 10,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "wedge",
+          "bounds": ["deckX0", "yBaseTop - 0.005", "deckZ0", "deckX1", "yBaseTop + 0.12", "deckZ1"],
+          "slopeAxis": "z",
+          "slopeTop": ["yBaseTop + 0.055", "yBaseTop + 0.12"],
+          "style": { "finish": "steel", "tint": "@deckTint" }
+        },
+        {
+          "op": "repeat",
+          "var": "r",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "tf": "(r + 0.5) / 4",
+                "kz": "deckZ0 + 0.028 + tf * (deckZ1 - deckZ0 - 0.056)",
+                "ky": "yBaseTop + 0.055 + ((kz - deckZ0) / (deckZ1 - deckZ0)) * 0.065"
+              }
+            },
+            {
+              "op": "repeat",
+              "var": "k",
+              "from": 0,
+              "to": 4,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "kx": "deckX0 + 0.042 + k * ((deckX1 - deckX0 - 0.084) / 3)"
+                  }
+                },
+                {
+                  "op": "box",
+                  "bounds": ["kx - 0.018", "ky - 0.006", "kz - 0.016", "kx + 0.018", "ky + 0.014", "kz + 0.016"],
+                  "style": { "finish": "enamel", "tint": "$chalk" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "box",
+          "bounds": ["deckX1 - 0.065", "yBaseTop + 0.058", "deckZ0 + 0.018", "deckX1 - 0.022", "yBaseTop + 0.080", "deckZ0 + 0.055"],
+          "style": { "finish": "enamel", "tint": "$emerald" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0 + 0.022", "yBaseTop - 0.005", "cz + d * 0.06", "cx - w * 0.12", "yBaseTop + 0.165", "z1 - 0.02"],
+          "bevel": 0.012,
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x0 + 0.048", "yBaseTop + 0.158", "cz + d * 0.14", "cx - w * 0.15", "yBaseTop + 0.222", "cz + d * 0.21"],
+          "style": { "finish": "enamel", "tint": "$white" }
+        },
+        {
+          "op": "ring",
+          "origin": ["poleX", "yBaseTop + 0.006", "poleZ"],
+          "axis": "y",
+          "rInner": 0.015,
+          "rOuter": 0.040,
+          "depth": 0.018,
+          "segments": 12,
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["poleX", "yBaseTop + 0.010", "poleZ"],
+          "axis": "y",
+          "profile": [
+            [0, 0.017],
+            [0.24, 0.017]
+          ],
+          "segments": 10,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["poleX - 0.11", "yBaseTop + 0.225", "poleZ - 0.042", "poleX + 0.11", "yBaseTop + 0.355", "poleZ + 0.042"],
+          "bevel": 0.012,
+          "style": { "finish": "steel", "tint": "@bodyTint" }
+        },
+        {
+          "op": "frame",
+          "bounds": ["poleX - 0.102", "yBaseTop + 0.238", "poleZ - 0.050", "poleX + 0.102", "yBaseTop + 0.342", "poleZ - 0.038"],
+          "thickness": 0.012,
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["poleX - 0.090", "yBaseTop + 0.250", "poleZ - 0.048", "poleX + 0.090", "yBaseTop + 0.330", "poleZ - 0.036"],
+          "style": { "finish": "emissive", "tint": "@displayTint", "emissive": 0.88 }
+        },
+        {
+          "op": "frame",
+          "bounds": ["poleX - 0.102", "yBaseTop + 0.238", "poleZ + 0.038", "poleX + 0.102", "yBaseTop + 0.342", "poleZ + 0.050"],
+          "thickness": 0.012,
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["poleX - 0.090", "yBaseTop + 0.250", "poleZ + 0.036", "poleX + 0.090", "yBaseTop + 0.330", "poleZ + 0.048"],
+          "style": { "finish": "emissive", "tint": "@displayTint", "emissive": 0.88 }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 - 0.01", "y0 + 0.065", "cz - 0.075", "x1 + 0.025", "y0 + 0.135", "cz + 0.075"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x1 + 0.020", "y0 + 0.048", "cz - 0.105", "x1 + 0.072", "y0 + 0.165", "cz + 0.105"],
+          "bevel": 0.008,
+          "style": { "finish": "iron", "tint": "$iron" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 + 0.034", "y0 + 0.155", "cz - 0.105", "x1 + 0.046", "y0 + 0.188", "cz + 0.105"],
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 + 0.056", "y0 + 0.155", "cz - 0.105", "x1 + 0.068", "y0 + 0.188", "cz + 0.105"],
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "box",
+          "bounds": ["x1 + 0.066", "y0 + 0.125", "cz - 0.03", "x1 + 0.076", "y0 + 0.142", "cz + 0.03"],
+          "style": { "finish": "emissive", "tint": "$ledAmber", "emissive": 0.8 }
+        }
+      ]
+    },
+    "bottle": {
+      "params": {
+        "cx": 0,
+        "y0": 0,
+        "cz": 0,
+        "h": 0.24,
+        "r": 0.042,
+        "tint": "$teal",
+        "labelTint": "$cream",
+        "capTint": "$white"
+      },
+      "body": [
+        {
+          "op": "lathe",
+          "origin": ["cx", "y0", "cz"],
+          "axis": "y",
+          "profile": [
+            [0.008, 0],
+            [0, "r * 0.86"],
+            [0.008, "r"],
+            ["h * 0.58", "r"],
+            ["h * 0.66", "r * 0.88"],
+            ["h * 0.75", "r * 0.58"],
+            ["h * 0.82", "r * 0.40"],
+            ["h * 0.93", "r * 0.38"],
+            ["h * 0.945", "r * 0.44"],
+            ["h * 0.965", "r * 0.39"]
+          ],
+          "segments": 14,
+          "capStart": false,
+          "capEnd": true,
+          "style": { "finish": "glass", "tint": "@tint", "opacity": 0.86 }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "y0", "cz"],
+          "axis": "y",
+          "profile": [
+            ["h * 0.20", "r + 0.0015"],
+            ["h * 0.52", "r + 0.0015"]
+          ],
+          "segments": 14,
+          "capStart": false,
+          "capEnd": false,
+          "style": { "finish": "enamel", "tint": "@labelTint" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "y0", "cz"],
+          "axis": "y",
+          "profile": [
+            ["h * 0.925", "r * 0.46"],
+            ["h * 0.988", "r * 0.46"],
+            ["h", "r * 0.40"]
+          ],
+          "segments": 14,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "enamel", "tint": "@capTint" }
+        }
+      ]
+    },
+    "rooftop-tank": {
+      "params": {
+        "cx": -7.0,
+        "y0": 9.2,
+        "cz": 8.0,
+        "r": 1.22,
+        "legH": 1.12,
+        "drumH": 2.12,
+        "roofH": 0.78,
+        "hoopCount": 5,
+        "woodTint": "$cedar",
+        "steelTint": "$iron",
+        "roofTint": "$steelDark"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "legOff": "r * 0.58",
+            "platTopY": "y0 + legH + 0.24",
+            "roofBaseY": "platTopY + drumH"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "i",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "sx": "i < 2 ? -1 : 1",
+                "sz": "(i < 1 || (i > 1 && i < 3)) ? -1 : 1",
+                "lx": "cx + sx * legOff",
+                "lz": "cz + sz * legOff"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["lx - 0.14", "y0", "lz - 0.14", "lx + 0.14", "y0 + 0.045", "lz + 0.14"],
+              "bevel": 0.008,
+              "style": { "finish": "steel", "tint": "@roofTint" },
+              "name": "tank-foot",
+              "contact": "ground",
+              "expectedY": "y0"
+            },
+            {
+              "op": "fasteners",
+              "points": [
+                ["lx - 0.10", "y0 + 0.045", "lz - 0.10"],
+                ["lx + 0.10", "y0 + 0.045", "lz - 0.10"],
+                ["lx - 0.10", "y0 + 0.045", "lz + 0.10"],
+                ["lx + 0.10", "y0 + 0.045", "lz + 0.10"]
+              ],
+              "axis": "y",
+              "radius": 0.015,
+              "height": 0.018,
+              "style": { "finish": "steel", "tint": "$steelLight" }
+            },
+            {
+              "op": "box",
+              "bounds": ["lx - 0.075", "y0 + 0.040", "lz - 0.075", "lx + 0.075", "y0 + legH + 0.01", "lz + 0.075"],
+              "style": { "finish": "iron", "tint": "@steelTint" }
+            }
+          ]
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx - legOff", "y0 + 0.06", "cz - legOff"],
+            ["cx + legOff", "y0 + legH - 0.04", "cz - legOff"]
+          ],
+          "radius": 0.036,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx + legOff", "y0 + 0.06", "cz - legOff"],
+            ["cx - legOff", "y0 + legH - 0.04", "cz - legOff"]
+          ],
+          "radius": 0.036,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx - legOff", "y0 + 0.06", "cz + legOff"],
+            ["cx + legOff", "y0 + legH - 0.04", "cz + legOff"]
+          ],
+          "radius": 0.036,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx + legOff", "y0 + 0.06", "cz + legOff"],
+            ["cx - legOff", "y0 + legH - 0.04", "cz + legOff"]
+          ],
+          "radius": 0.036,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx - legOff", "y0 + 0.06", "cz - legOff"],
+            ["cx - legOff", "y0 + legH - 0.04", "cz + legOff"]
+          ],
+          "radius": 0.036,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx - legOff", "y0 + 0.06", "cz + legOff"],
+            ["cx - legOff", "y0 + legH - 0.04", "cz - legOff"]
+          ],
+          "radius": 0.036,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx + legOff", "y0 + 0.06", "cz - legOff"],
+            ["cx + legOff", "y0 + legH - 0.04", "cz + legOff"]
+          ],
+          "radius": 0.036,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx + legOff", "y0 + 0.06", "cz + legOff"],
+            ["cx + legOff", "y0 + legH - 0.04", "cz - legOff"]
+          ],
+          "radius": 0.036,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["cx - r * 0.84", "y0 + legH", "cz - r * 0.84", "cx + r * 0.84", "y0 + legH + 0.14", "cz + r * 0.84"],
+          "bevel": 0.025,
+          "style": { "finish": "steel", "tint": "@roofTint" }
+        },
+        {
+          "op": "repeat",
+          "var": "j",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "jz": "cz - r * 0.60 + j * (r * 0.40)"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["cx - r * 0.96", "y0 + legH + 0.135", "jz - 0.055", "cx + r * 0.96", "platTopY + 0.005", "jz + 0.055"],
+              "style": { "finish": "timber", "tint": "$timberDark" }
+            }
+          ]
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "platTopY", "cz"],
+          "axis": "y",
+          "profile": [
+            [0, "r * 0.97"],
+            [0.06, "r"],
+            ["drumH - 0.06", "r"],
+            ["drumH", "r * 0.97"]
+          ],
+          "segments": 20,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "timber", "tint": "@woodTint" }
+        },
+        {
+          "op": "repeat",
+          "var": "h",
+          "from": 0,
+          "to": "hoopCount",
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "hy": "platTopY + 0.14 + h * ((drumH - 0.28) / (hoopCount > 1 ? hoopCount - 1 : 1))"
+              }
+            },
+            {
+              "op": "ring",
+              "origin": ["cx", "hy", "cz"],
+              "axis": "y",
+              "rInner": "r - 0.004",
+              "rOuter": "r + 0.030",
+              "depth": 0.048,
+              "segments": 20,
+              "style": { "finish": "iron", "tint": "@steelTint" }
+            },
+            {
+              "op": "box",
+              "bounds": ["cx - 0.055", "hy - 0.032", "cz - r - 0.048", "cx + 0.055", "hy + 0.032", "cz - r - 0.004"],
+              "style": { "finish": "iron", "tint": "@steelTint" }
+            }
+          ]
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.24", "y0", "cz - r - 0.24", "cx - 0.20", "roofBaseY + 0.26", "cz - r - 0.20"],
+          "style": { "finish": "iron", "tint": "@steelTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx + 0.20", "y0", "cz - r - 0.24", "cx + 0.24", "roofBaseY + 0.26", "cz - r - 0.20"],
+          "style": { "finish": "iron", "tint": "@steelTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.24", "y0 + legH + 0.04", "cz - r - 0.22", "cx + 0.24", "y0 + legH + 0.09", "cz - r * 0.80"],
+          "style": { "finish": "steel", "tint": "@roofTint" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx - 0.24", "roofBaseY - 0.16", "cz - r - 0.22", "cx + 0.24", "roofBaseY - 0.11", "cz - r + 0.02"],
+          "style": { "finish": "steel", "tint": "@roofTint" }
+        },
+        {
+          "op": "repeat",
+          "var": "k",
+          "from": 0,
+          "to": 14,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "ry": "y0 + 0.18 + k * ((roofBaseY - y0) / 14)"
+              }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["cx - 0.22", "ry", "cz - r - 0.22"],
+                ["cx + 0.22", "ry", "cz - r - 0.22"]
+              ],
+              "radius": 0.015,
+              "segments": 6,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "steel", "tint": "$steelLight" }
+            }
+          ]
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "roofBaseY - 0.03", "cz"],
+          "axis": "y",
+          "profile": [
+            [0, "r + 0.14"],
+            [0.04, "r + 0.14"],
+            [0.08, "r + 0.10"],
+            ["roofH * 0.45", "r * 0.62"],
+            ["roofH * 0.85", 0.14],
+            ["roofH", 0.085]
+          ],
+          "segments": 20,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "steel", "tint": "@roofTint" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["cx", "roofBaseY + roofH - 0.03", "cz"],
+          "axis": "y",
+          "profile": [
+            [0, 0.072],
+            [0.09, 0.066],
+            [0.09, 0.115],
+            [0.14, 0.085],
+            [0.19, 0]
+          ],
+          "segments": 12,
+          "capStart": true,
+          "capEnd": false,
+          "style": { "finish": "copper", "tint": "$copper" }
+        }
+      ]
+    },
+    "chimney-stack": {
+      "params": {
+        "cx": 0,
+        "y0": 9.2,
+        "cz": 0,
+        "w": 1.32,
+        "h": 1.50,
+        "d": 0.86,
+        "brickTint": "$brickRed",
+        "capTint": "$limestone",
+        "flueTint": "$terracotta"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "x0": "cx - w * 0.5",
+            "x1": "cx + w * 0.5",
+            "z0": "cz - d * 0.5",
+            "z1": "cz + d * 0.5",
+            "capTopY": "y0 + h + 0.04"
+          }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0 - 0.08", "y0", "z0 - 0.08", "x1 + 0.08", "y0 + 0.14", "z1 + 0.08"],
+          "bevel": 0.024,
+          "style": { "finish": "steel", "tint": "$steelDark" },
+          "name": "chimney-flashing",
+          "contact": "ground",
+          "expectedY": "y0"
+        },
+        {
+          "op": "box",
+          "bounds": ["x0", "y0 + 0.12", "z0", "x1", "y0 + h - 0.18", "z1"],
+          "style": { "finish": "brick", "tint": "@brickTint" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0 - 0.04", "y0 + h * 0.52", "z0 - 0.04", "x1 + 0.04", "y0 + h * 0.60", "z1 + 0.04"],
+          "bevel": 0.014,
+          "style": { "finish": "brick", "tint": "@brickTint" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0 - 0.07", "y0 + h - 0.18", "z0 - 0.07", "x1 + 0.07", "y0 + h - 0.09", "z1 + 0.07"],
+          "bevel": 0.016,
+          "style": { "finish": "brick", "tint": "@brickTint" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["x0 - 0.13", "y0 + h - 0.10", "z0 - 0.13", "x1 + 0.13", "capTopY", "z1 + 0.13"],
+          "bevel": 0.025,
+          "style": { "finish": "concrete", "tint": "@capTint" }
+        },
+        {
+          "op": "repeat",
+          "var": "f",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "fx": "cx + (f < 1 ? -w * 0.25 : w * 0.25)"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["fx - 0.18", "capTopY - 0.01", "cz - 0.18", "fx + 0.18", "capTopY + 0.07", "cz + 0.18"],
+              "bevel": 0.012,
+              "style": { "finish": "brick", "tint": "@flueTint" }
+            },
+            {
+              "op": "lathe",
+              "origin": ["fx", "capTopY + 0.06", "cz"],
+              "axis": "y",
+              "profile": [
+                [0, 0.145],
+                [0.24, 0.135],
+                [0.26, 0.155],
+                [0.34, 0.155],
+                [0.34, 0.105],
+                [0.08, 0.105],
+                [0.08, 0.145],
+                [0, 0.145]
+              ],
+              "segments": 16,
+              "style": { "finish": "brick", "tint": "@flueTint" }
+            },
+            {
+              "op": "ring",
+              "origin": ["fx", "capTopY + 0.38", "cz"],
+              "axis": "y",
+              "rInner": 0.112,
+              "rOuter": 0.168,
+              "depth": 0.044,
+              "segments": 16,
+              "style": { "finish": "concrete", "tint": "@capTint" }
+            }
+          ]
+        }
+      ]
+    },
+    "rail-bogie": {
+      "params": {
+        "cx": 0,
+        "railTopY": 5.72,
+        "cz": -5.0,
+        "gauge": 1.44,
+        "wheelR": 0.28,
+        "wheelbase": 1.70,
+        "frameTint": "$iron",
+        "wheelTint": "$steelLight",
+        "springTint": "$steelDark",
+        "brakeTint": "$rust"
+      },
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "wheelY": "railTopY + wheelR",
+            "halfWb": "wheelbase * 0.5",
+            "halfG": "gauge * 0.5",
+            "frameZOff": "halfG + 0.22",
+            "flangeR": "wheelR + 0.018"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "a",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "aSign": "a < 1 ? -1 : 1",
+                "ax": "cx + aSign * halfWb",
+                "brakeX": "ax - aSign * (wheelR * 0.94)"
+              }
+            },
+            {
+              "op": "lathe",
+              "origin": ["ax", "wheelY", "cz"],
+              "axis": "z",
+              "profile": [
+                ["-(frameZOff + 0.08)", 0.050],
+                ["-(frameZOff - 0.06)", 0.050],
+                ["-(frameZOff - 0.06)", 0.066],
+                ["frameZOff - 0.06", 0.066],
+                ["frameZOff - 0.06", 0.050],
+                ["frameZOff + 0.08", 0.050]
+              ],
+              "segments": 12,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "steel", "tint": "$steelMid" }
+            },
+            {
+              "op": "box",
+              "bounds": ["brakeX - 0.032", "wheelY - 0.055", "cz - halfG + 0.02", "brakeX + 0.032", "wheelY + 0.015", "cz + halfG - 0.02"],
+              "style": { "finish": "iron", "tint": "@frameTint" }
+            },
+            {
+              "op": "repeat",
+              "var": "s",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "sSign": "s < 1 ? -1 : 1",
+                    "wz": "cz + sSign * halfG"
+                  }
+                },
+                {
+                  "op": "if",
+                  "test": "sSign < 0",
+                  "then": [
+                    {
+                      "op": "lathe",
+                      "origin": ["ax", "wheelY", "wz"],
+                      "axis": "z",
+                      "profile": [
+                        [-0.066, 0.066],
+                        [-0.066, 0.095],
+                        [-0.058, 0.095],
+                        [-0.058, "wheelR"],
+                        [0.032, "wheelR"],
+                        [0.044, "flangeR"],
+                        [0.066, "flangeR"],
+                        [0.066, 0.066]
+                      ],
+                      "segments": 20,
+                      "capStart": true,
+                      "capEnd": true,
+                      "style": { "finish": "steel", "tint": "@wheelTint" },
+                      "name": "bogie-wheel",
+                      "contact": "rail",
+                      "expectedY": "railTopY"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "op": "lathe",
+                      "origin": ["ax", "wheelY", "wz"],
+                      "axis": "z",
+                      "profile": [
+                        [-0.066, 0.066],
+                        [-0.066, "flangeR"],
+                        [-0.044, "flangeR"],
+                        [-0.032, "wheelR"],
+                        [0.058, "wheelR"],
+                        [0.058, 0.095],
+                        [0.066, 0.095],
+                        [0.066, 0.066]
+                      ],
+                      "segments": 20,
+                      "capStart": true,
+                      "capEnd": true,
+                      "style": { "finish": "steel", "tint": "@wheelTint" },
+                      "name": "bogie-wheel",
+                      "contact": "rail",
+                      "expectedY": "railTopY"
+                    }
+                  ]
+                },
+                {
+                  "op": "ring",
+                  "origin": ["ax", "wheelY", "wz + sSign * 0.058"],
+                  "axis": "z",
+                  "rInner": 0.110,
+                  "rOuter": "wheelR - 0.032",
+                  "depth": 0.022,
+                  "segments": 16,
+                  "style": { "finish": "steel", "tint": "$steelDark" }
+                },
+                {
+                  "op": "beveledBox",
+                  "bounds": ["brakeX - 0.045", "wheelY - 0.115", "wz - 0.046", "brakeX + 0.045", "wheelY + 0.075", "wz + 0.046"],
+                  "bevel": 0.010,
+                  "style": { "finish": "iron", "tint": "@brakeTint" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "side",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "sSign": "side < 1 ? -1 : 1",
+                "fz": "cz + sSign * frameZOff"
+              }
+            },
+            {
+              "op": "repeat",
+              "var": "j",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "jx": "cx + (j < 1 ? -halfWb : halfWb)"
+                  }
+                },
+                {
+                  "op": "beveledBox",
+                  "bounds": ["jx - 0.13", "wheelY - 0.11", "fz - 0.092", "jx + 0.13", "wheelY + 0.12", "fz + 0.092"],
+                  "bevel": 0.015,
+                  "style": { "finish": "iron", "tint": "@frameTint" }
+                },
+                {
+                  "op": "lathe",
+                  "origin": ["jx", "wheelY", "fz + sSign * 0.090"],
+                  "axis": "z",
+                  "profile": [
+                    [0, 0.072],
+                    ["sSign * 0.035", 0.068]
+                  ],
+                  "segments": 12,
+                  "capStart": true,
+                  "capEnd": true,
+                  "style": { "finish": "steel", "tint": "$steelMid" }
+                },
+                {
+                  "op": "boltCircle",
+                  "origin": ["jx", "wheelY", "fz + sSign * 0.126"],
+                  "axis": "z",
+                  "radius": 0.046,
+                  "count": 4,
+                  "boltRadius": 0.010,
+                  "boltHeight": 0.012,
+                  "style": { "finish": "chrome", "tint": "$chrome" }
+                }
+              ]
+            },
+            {
+              "op": "box",
+              "bounds": ["cx - halfWb - 0.11", "wheelY - 0.105", "fz - 0.062", "cx + halfWb + 0.11", "wheelY - 0.025", "fz + 0.062"],
+              "style": { "finish": "iron", "tint": "@frameTint" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["cx - halfWb - 0.16", "wheelY + 0.115", "fz - 0.078", "cx + halfWb + 0.16", "wheelY + 0.235", "fz + 0.078"],
+              "bevel": 0.015,
+              "style": { "finish": "iron", "tint": "@frameTint" }
+            },
+            {
+              "op": "repeat",
+              "var": "sp",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "sx": "cx + (sp < 1 ? -0.14 : 0.14)"
+                  }
+                },
+                {
+                  "op": "lathe",
+                  "origin": ["sx", "wheelY - 0.03", "fz"],
+                  "axis": "y",
+                  "profile": [
+                    [0, 0.030],
+                    [0.15, 0.030]
+                  ],
+                  "segments": 10,
+                  "capStart": true,
+                  "capEnd": true,
+                  "style": { "finish": "steel", "tint": "$steelMid" }
+                },
+                {
+                  "op": "repeat",
+                  "var": "c",
+                  "from": 0,
+                  "to": 5,
+                  "body": [
+                    {
+                      "op": "ring",
+                      "origin": ["sx", "wheelY - 0.010 + c * 0.027", "fz"],
+                      "axis": "y",
+                      "rInner": 0.036,
+                      "rOuter": 0.062,
+                      "depth": 0.019,
+                      "segments": 12,
+                      "style": { "finish": "steel", "tint": "@springTint" }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["cx - 0.18", "wheelY + 0.04", "cz - frameZOff + 0.04", "cx + 0.18", "wheelY + 0.22", "cz + frameZOff - 0.04"],
+          "bevel": 0.016,
+          "style": { "finish": "iron", "tint": "@frameTint" }
+        },
+        {
+          "op": "flange",
+          "origin": ["cx", "wheelY + 0.232", "cz"],
+          "axis": "y",
+          "rInner": 0.062,
+          "rOuter": 0.20,
+          "thickness": 0.028,
+          "bolts": 6,
+          "boltRadius": 0.014,
+          "style": { "finish": "steel", "tint": "$steelMid" },
+          "boltStyle": { "finish": "chrome", "tint": "$chrome" }
+        }
+      ]
+    }
+  }
+}

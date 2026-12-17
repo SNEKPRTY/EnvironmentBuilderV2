@@ -1,0 +1,2973 @@
+{
+  "version": 1,
+  "vars": {
+    "yLaundry": "sectors.laundry.y0",
+    "topLaundry": "sectors.laundry.y1",
+    "layerLaundry": "sectors.laundry.layer",
+    "yGrocery": "sectors.grocery.y0",
+    "zGroceryFront": "sectors.grocery.z0",
+    "topGrocery": "sectors.grocery.y1",
+    "layerGrocery": "sectors.grocery.layer",
+    "yApt": "sectors.apartment.y0",
+    "zAptFront": "sectors.apartment.z0",
+    "topApt": "sectors.apartment.y1",
+    "layerApt": "sectors.apartment.layer",
+    "bedZ0": "max(pieces.bed.z0, sectors.apartment.z0 + 0.12)",
+    "bedZ1": "bedZ0 + 1.98",
+    "dispZ0": "max(pieces.display.z0, sectors.grocery.z0 + 0.15)",
+    "dispZ1": "pieces.display.z1 - 0.12"
+  },
+  "groups": [
+    {
+      "id": "machines",
+      "sector": "laundry",
+      "layer": "layerLaundry",
+      "role": "inside",
+      "assembly": "machines",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "mX0": "pieces.machines.x0",
+            "mX1": "pieces.machines.x1",
+            "mW": "pieces.machines.w",
+            "mZFront": "pieces.machines.z0",
+            "mZBack": "pieces.machines.z1",
+            "wallZ": "sectors.laundry.z1",
+            "bayW": "mW / 9",
+            "bulkZ0": "mZBack - 0.04",
+            "bulkZ1": "wallZ - 0.02"
+          }
+        },
+        {
+          "op": "box",
+          "bounds": ["mX0 - 0.06", "yLaundry", "bulkZ0", "mX1 + 0.06", "yLaundry + 1.54", "bulkZ1"],
+          "style": { "finish": "steel", "tint": "$steelMid" },
+          "name": "machines-bulkhead",
+          "contact": "ground",
+          "expectedY": "yLaundry"
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["mX0 - 0.08", "yLaundry + 1.53", "bulkZ0 - 0.03", "mX1 + 0.08", "yLaundry + 1.58", "bulkZ1"],
+          "bevel": 0.012,
+          "style": { "finish": "chrome", "tint": "$stainless" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["mX0 - 0.10", "yLaundry + 1.65", "wallZ - 0.13"],
+            ["mX1 + 0.10", "yLaundry + 1.65", "wallZ - 0.13"]
+          ],
+          "radius": 0.024,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "copper", "tint": "$copper" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["mX0 - 0.10", "yLaundry + 1.76", "wallZ - 0.13"],
+            ["mX1 + 0.10", "yLaundry + 1.76", "wallZ - 0.13"]
+          ],
+          "radius": 0.024,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$stainless" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["mX0 - 0.10", "yLaundry + 1.56", "wallZ - 0.18"],
+            ["mX1 + 0.10", "yLaundry + 1.56", "wallZ - 0.18"]
+          ],
+          "radius": 0.016,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "repeat",
+          "var": "e",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "ex": "e < 1 ? mX0 - 0.05 : mX1 + 0.05"
+              }
+            },
+            {
+              "op": "ring",
+              "origin": ["ex", "yLaundry + 1.65", "wallZ - 0.13"],
+              "axis": "x",
+              "rInner": 0.024,
+              "rOuter": 0.052,
+              "depth": 0.022,
+              "segments": 10,
+              "style": { "finish": "brass", "tint": "$brassDark" }
+            },
+            {
+              "op": "ring",
+              "origin": ["ex", "yLaundry + 1.76", "wallZ - 0.13"],
+              "axis": "x",
+              "rInner": 0.024,
+              "rOuter": 0.052,
+              "depth": 0.022,
+              "segments": 10,
+              "style": { "finish": "steel", "tint": "$steelDark" }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "i",
+          "from": 0,
+          "to": 9,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "wx": "mX0 + (i + 0.5) * bayW",
+                "dY": "pieces.washer.pivotY",
+                "dZ": "pieces.washer.pivotZ"
+              }
+            },
+            {
+              "op": "use",
+              "prefab": "washer-unit",
+              "with": {
+                "cx": "wx",
+                "y0": "yLaundry",
+                "zFront": "mZFront",
+                "drumY": "dY",
+                "isActive": "i == 2 ? 1 : 0",
+                "bodyTint": "i % 3 == 0 ? $enamelCream : $enamelWhite",
+                "consoleTint": "i == 2 ? $enamelTeal : $enamelBlue"
+              }
+            },
+            {
+              "op": "if",
+              "test": "i != 2",
+              "then": [
+                {
+                  "op": "lathe",
+                  "origin": ["wx", "dY", "dZ + 0.016"],
+                  "axis": "z",
+                  "profile": [
+                    [0.0, 0.255],
+                    [0.0, 0.286],
+                    [0.35, 0.286],
+                    [0.36, 0.002],
+                    [0.335, 0.002],
+                    [0.335, 0.245],
+                    [0.02, 0.268],
+                    [0.0, 0.255]
+                  ],
+                  "segments": 12,
+                  "style": { "finish": "chrome", "tint": "$stainless" }
+                },
+                {
+                  "op": "lathe",
+                  "origin": ["wx", "dY", "dZ + 0.305"],
+                  "axis": "z",
+                  "profile": [
+                    [-0.015, 0],
+                    [0.018, 0.055],
+                    [0.04, 0.062]
+                  ],
+                  "segments": 10,
+                  "capStart": false,
+                  "capEnd": true,
+                  "style": { "finish": "steel", "tint": "$steelMid" }
+                },
+                {
+                  "op": "repeat",
+                  "var": "b",
+                  "from": 0,
+                  "to": 3,
+                  "body": [
+                    {
+                      "op": "let",
+                      "vars": {
+                        "bx": "b < 1 ? 1 : -0.5",
+                        "by": "b < 1 ? 0 : (b < 2 ? 0.866 : -0.866)"
+                      }
+                    },
+                    {
+                      "op": "box",
+                      "bounds": ["wx + bx * 0.22 - 0.018", "dY + by * 0.22 - 0.018", "dZ + 0.04", "wx + bx * 0.22 + 0.018", "dY + by * 0.22 + 0.018", "dZ + 0.32"],
+                      "style": { "finish": "steel", "tint": "$steelLight" }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["wx - 0.14", "yLaundry + 1.48", "wallZ - 0.13"],
+                ["wx - 0.14", "yLaundry + 1.65", "wallZ - 0.13"]
+              ],
+              "radius": 0.013,
+              "segments": 6,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "copper", "tint": "$copper" }
+            },
+            {
+              "op": "tube",
+              "points": [
+                ["wx + 0.14", "yLaundry + 1.48", "wallZ - 0.13"],
+                ["wx + 0.14", "yLaundry + 1.76", "wallZ - 0.13"]
+              ],
+              "radius": 0.013,
+              "segments": 6,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "chrome", "tint": "$stainless" }
+            },
+            {
+              "op": "if",
+              "test": "i % 2 == 0",
+              "then": [
+                {
+                  "op": "lathe",
+                  "origin": ["wx - 0.14", "yLaundry + 1.65", "wallZ - 0.14"],
+                  "axis": "z",
+                  "profile": [
+                    [0, 0.012],
+                    [-0.045, 0.010]
+                  ],
+                  "segments": 8,
+                  "capStart": true,
+                  "capEnd": true,
+                  "style": { "finish": "brass", "tint": "$brass" }
+                },
+                {
+                  "op": "ring",
+                  "origin": ["wx - 0.14", "yLaundry + 1.65", "wallZ - 0.188"],
+                  "axis": "z",
+                  "rInner": 0.032,
+                  "rOuter": 0.052,
+                  "depth": 0.016,
+                  "segments": 10,
+                  "style": { "finish": "enamel", "tint": "$crimson" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "let",
+          "vars": {
+            "gaugeX": "pieces.washer.pivotX + 0.42",
+            "gaugeY": "yLaundry + 1.88",
+            "gaugeZ": "wallZ - 0.14"
+          }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["gaugeX", "yLaundry + 1.76", "wallZ - 0.13"],
+            ["gaugeX", "gaugeY - 0.07", "gaugeZ"]
+          ],
+          "radius": 0.012,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "ring",
+          "origin": ["gaugeX", "gaugeY", "gaugeZ"],
+          "axis": "z",
+          "rInner": 0.068,
+          "rOuter": 0.088,
+          "depth": 0.036,
+          "segments": 14,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["gaugeX", "gaugeY", "gaugeZ - 0.010"],
+          "axis": "z",
+          "profile": [
+            [0, 0.068],
+            [0.022, 0.068]
+          ],
+          "segments": 14,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "enamel", "tint": "$white" }
+        },
+        {
+          "op": "box",
+          "bounds": ["gaugeX - 0.006", "gaugeY - 0.006", "gaugeZ - 0.018", "gaugeX + 0.044", "gaugeY + 0.032", "gaugeZ - 0.008"],
+          "style": { "finish": "steel", "tint": "$crimson" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["mX0 + 0.05", "yLaundry + 1.94", "wallZ - 0.44", "mX1 - 0.05", "yLaundry + 2.54", "wallZ - 0.12"],
+          "bevel": 0.018,
+          "style": { "finish": "enamel", "tint": "$enamelTeal" }
+        },
+        {
+          "op": "signPlaque",
+          "center": ["(mX0 + mX1) * 0.5", "yLaundry + 2.24", "wallZ - 0.445"],
+          "u": [-1, 0, 0],
+          "v": [0, 1, 0],
+          "width": 5.4,
+          "height": 0.44,
+          "style": {
+            "finish": "emissive",
+            "tint": "$lake",
+            "emissive": 0.55,
+            "label": { "text": "WASH   &   FOLD", "fg": "$white" }
+          }
+        },
+        {
+          "op": "signPlaque",
+          "center": ["mX0 + 0.85", "yLaundry + 2.24", "wallZ - 0.445"],
+          "u": [-1, 0, 0],
+          "v": [0, 1, 0],
+          "width": 1.25,
+          "height": 0.42,
+          "style": {
+            "finish": "enamel",
+            "tint": "$blue",
+            "label": { "text": "$3.50\nWASH", "fg": "$butter" }
+          }
+        },
+        {
+          "op": "signPlaque",
+          "center": ["mX1 - 0.85", "yLaundry + 2.24", "wallZ - 0.445"],
+          "u": [-1, 0, 0],
+          "v": [0, 1, 0],
+          "width": 1.25,
+          "height": 0.42,
+          "style": {
+            "finish": "enamel",
+            "tint": "$blue",
+            "label": { "text": "OPEN\n24 HR", "fg": "$butter" }
+          }
+        },
+        {
+          "op": "let",
+          "vars": {
+            "soapX0": "sectors.laundry.x0 + 0.02",
+            "soapX1": "mX0 - 0.02",
+            "soapCX": "(soapX0 + soapX1) * 0.5",
+            "soapZ0": "mZFront - 0.06",
+            "soapZ1": "mZFront + 0.36"
+          }
+        },
+        {
+          "op": "box",
+          "bounds": ["soapX0 + 0.03", "yLaundry", "soapZ0 + 0.03", "soapX1 - 0.03", "yLaundry + 0.56", "soapZ1 - 0.02"],
+          "style": { "finish": "steel", "tint": "$steelDark" },
+          "name": "soap-vending-pedestal",
+          "contact": "ground",
+          "expectedY": "yLaundry"
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["soapX0", "yLaundry + 0.54", "soapZ0", "soapX1", "yLaundry + 1.48", "soapZ1"],
+          "bevel": 0.016,
+          "style": { "finish": "enamel", "tint": "$enamelCream" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["soapX0 + 0.03", "yLaundry + 0.62", "soapZ0 - 0.025", "soapX1 - 0.03", "yLaundry + 0.82", "soapZ0 + 0.02"],
+          "bevel": 0.008,
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["soapCX - 0.07", "yLaundry + 0.96", "soapZ0 - 0.005"],
+          "axis": "z",
+          "profile": [
+            [0, 0.022],
+            [-0.048, 0.018]
+          ],
+          "segments": 10,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["soapCX + 0.04", "yLaundry + 0.90", "soapZ0 - 0.016", "soapCX + 0.12", "yLaundry + 1.02", "soapZ0 + 0.01"],
+          "style": { "finish": "steel", "tint": "$iron" }
+        },
+        {
+          "op": "signPlaque",
+          "center": ["soapCX", "yLaundry + 1.24", "soapZ0 - 0.008"],
+          "u": [-1, 0, 0],
+          "v": [0, 1, 0],
+          "width": 0.42,
+          "height": 0.32,
+          "style": {
+            "finish": "enamel",
+            "tint": "$enamelTeal",
+            "label": { "text": "SOAP\n50¢", "fg": "$butter" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "washer",
+      "sector": "laundry",
+      "layer": "layerLaundry",
+      "role": "inside",
+      "assembly": "washer",
+      "pieceId": "washer",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "px": "pieces.washer.pivotX",
+            "py": "pieces.washer.pivotY",
+            "pz": "pieces.washer.pivotZ"
+          }
+        },
+        {
+          "op": "use",
+          "prefab": "washer-rotor",
+          "with": {
+            "cx": "px",
+            "cy": "py",
+            "cz": "pz",
+            "rMax": 0.298
+          }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["px - 0.02", "py - 0.14", "pz + 0.06", "px + 0.14", "py - 0.02", "pz + 0.22"],
+          "bevel": 0.018,
+          "style": { "finish": "fabric", "tint": "$red" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["px - 0.13", "py + 0.01", "pz + 0.08", "px + 0.03", "py + 0.11", "pz + 0.24"],
+          "bevel": 0.018,
+          "style": { "finish": "fabric", "tint": "$sky" }
+        },
+        {
+          "op": "recordPart",
+          "name": "washer-rotor",
+          "assembly": "washer",
+          "sector": "laundry",
+          "pieceId": "washer",
+          "contact": "rotor",
+          "bounds": [
+            "px - 0.298",
+            "py - 0.298",
+            "pz + 0.013",
+            "px + 0.298",
+            "py + 0.298",
+            "pz + 0.397"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "folding",
+      "sector": "laundry",
+      "layer": "layerLaundry",
+      "role": "inside",
+      "assembly": "folding",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "fx0": "pieces.folding.x0",
+            "fx1": "pieces.folding.x1",
+            "fz0": "pieces.folding.z0",
+            "fz1": "pieces.folding.z1",
+            "fyTop": "pieces.folding.y1",
+            "fDeckBot": "fyTop - 0.065",
+            "slatW": "(pieces.folding.w - 0.07) / 6"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "lx",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "repeat",
+              "var": "lz",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "px": "lx < 1 ? fx0 + 0.09 : fx1 - 0.09",
+                    "pz": "lz < 1 ? fz0 + 0.10 : fz1 - 0.10"
+                  }
+                },
+                {
+                  "op": "beveledBox",
+                  "bounds": ["px - 0.055", "yLaundry", "pz - 0.055", "px + 0.055", "yLaundry + 0.028", "pz + 0.055"],
+                  "bevel": 0.005,
+                  "style": { "finish": "steel", "tint": "$steelDark" },
+                  "name": "folding-foot",
+                  "contact": "ground",
+                  "expectedY": "yLaundry"
+                },
+                {
+                  "op": "box",
+                  "bounds": ["px - 0.026", "yLaundry + 0.024", "pz - 0.026", "px + 0.026", "fDeckBot + 0.01", "pz + 0.026"],
+                  "style": { "finish": "steel", "tint": "$steelMid" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "box",
+          "bounds": ["fx0 + 0.09", "yLaundry + 0.18", "fz0 + 0.08", "fx1 - 0.09", "yLaundry + 0.22", "fz0 + 0.12"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["fx0 + 0.09", "yLaundry + 0.18", "fz1 - 0.12", "fx1 - 0.09", "yLaundry + 0.22", "fz1 - 0.08"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["(fx0 + fx1) * 0.5 - 0.02", "yLaundry + 0.18", "fz0 + 0.10", "(fx0 + fx1) * 0.5 + 0.02", "yLaundry + 0.22", "fz1 - 0.10"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["fx0 + 0.05", "fDeckBot - 0.04", "fz0 + 0.06", "fx1 - 0.05", "fDeckBot + 0.005", "fz1 - 0.06"],
+          "style": { "finish": "steel", "tint": "$iron" }
+        },
+        {
+          "op": "repeat",
+          "var": "s",
+          "from": 0,
+          "to": 6,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "sx0": "fx0 + 0.01 + s * (slatW + 0.01)"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["sx0", "fDeckBot", "fz0", "sx0 + slatW", "fyTop", "fz1"],
+              "bevel": 0.009,
+              "style": { "finish": "wood", "tint": "s % 2 == 0 ? $woodWarm : $cedar" }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "f",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "beveledBox",
+              "bounds": ["fx0 + 0.18", "fyTop + f * 0.072", "fz0 + 0.35", "fx0 + 0.72", "fyTop + 0.068 + f * 0.072", "fz0 + 0.85"],
+              "bevel": 0.012,
+              "style": { "finish": "fabric", "tint": "f % 2 == 0 ? $cobalt : $blush" }
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["fx1 - 0.42", "fyTop", "fz1 - 0.52", "fx1 - 0.22", "fyTop + 0.26", "fz1 - 0.34"],
+          "bevel": 0.015,
+          "style": { "finish": "enamel", "tint": "$orange" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["fx1 - 0.32", "fyTop + 0.25", "fz1 - 0.43"],
+          "axis": "y",
+          "profile": [
+            [0, 0.035],
+            [0.05, 0.032]
+          ],
+          "segments": 10,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "enamel", "tint": "$white" }
+        },
+        {
+          "op": "let",
+          "vars": {
+            "cx0": "fx0 - 0.68",
+            "cx1": "fx0 - 0.08",
+            "cz0": "fz0 + 0.90",
+            "cz1": "fz0 + 1.80"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "wx",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "repeat",
+              "var": "wz",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "cwx": "wx < 1 ? cx0 + 0.06 : cx1 - 0.06",
+                    "cwz": "wz < 1 ? cz0 + 0.08 : cz1 - 0.08"
+                  }
+                },
+                {
+                  "op": "lathe",
+                  "origin": ["cwx", "yLaundry + 0.055", "cwz"],
+                  "axis": "x",
+                  "profile": [
+                    [-0.018, 0.055],
+                    [0.018, 0.055]
+                  ],
+                  "segments": 10,
+                  "capStart": true,
+                  "capEnd": true,
+                  "style": { "finish": "rubber", "tint": "$rubber" },
+                  "name": "cart-caster",
+                  "contact": "ground",
+                  "expectedY": "yLaundry"
+                },
+                {
+                  "op": "box",
+                  "bounds": ["cwx - 0.022", "yLaundry + 0.055", "cwz - 0.022", "cwx + 0.022", "yLaundry + 0.14", "cwz + 0.022"],
+                  "style": { "finish": "chrome", "tint": "$chrome" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0 + 0.04", "yLaundry + 0.13", "cz0 + 0.06", "cx1 - 0.04", "yLaundry + 0.16", "cz1 - 0.06"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx0 + 0.06", "yLaundry + 0.15", "cz0 + 0.08"],
+            ["cx0 + 0.06", "yLaundry + 0.36", "cz0 + 0.08"],
+            ["cx0 + 0.06", "yLaundry + 0.36", "cz1 - 0.08"],
+            ["cx0 + 0.06", "yLaundry + 0.15", "cz1 - 0.08"]
+          ],
+          "radius": 0.014,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx1 - 0.06", "yLaundry + 0.15", "cz0 + 0.08"],
+            ["cx1 - 0.06", "yLaundry + 0.36", "cz0 + 0.08"],
+            ["cx1 - 0.06", "yLaundry + 0.36", "cz1 - 0.08"],
+            ["cx1 - 0.06", "yLaundry + 0.15", "cz1 - 0.08"]
+          ],
+          "radius": 0.014,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0 + 0.04", "yLaundry + 0.68", "cz0 + 0.04", "cx1 - 0.04", "yLaundry + 0.72", "cz0 + 0.07"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0 + 0.04", "yLaundry + 0.68", "cz1 - 0.07", "cx1 - 0.04", "yLaundry + 0.72", "cz1 - 0.04"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0 + 0.04", "yLaundry + 0.68", "cz0 + 0.07", "cx0 + 0.07", "yLaundry + 0.72", "cz1 - 0.07"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx1 - 0.07", "yLaundry + 0.68", "cz0 + 0.07", "cx1 - 0.04", "yLaundry + 0.72", "cz1 - 0.07"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "repeat",
+          "var": "r",
+          "from": 0,
+          "to": 5,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "rz": "cz0 + 0.12 + r * 0.15"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["cx0 + 0.05", "yLaundry + 0.36", "rz - 0.007", "cx0 + 0.065", "yLaundry + 0.68", "rz + 0.007"],
+              "style": { "finish": "chrome", "tint": "$stainless" }
+            },
+            {
+              "op": "box",
+              "bounds": ["cx1 - 0.065", "yLaundry + 0.36", "rz - 0.007", "cx1 - 0.05", "yLaundry + 0.68", "rz + 0.007"],
+              "style": { "finish": "chrome", "tint": "$stainless" }
+            }
+          ]
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["cx0 + 0.06", "yLaundry + 0.70", "cz1 - 0.06"],
+            ["cx0 + 0.06", "yLaundry + 1.56", "cz1 - 0.06"],
+            ["cx1 - 0.06", "yLaundry + 1.56", "cz1 - 0.06"],
+            ["cx1 - 0.06", "yLaundry + 0.70", "cz1 - 0.06"]
+          ],
+          "radius": 0.015,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["cx0 + 0.09", "yLaundry + 0.38", "cz0 + 0.12", "cx1 - 0.09", "yLaundry + 0.66", "cz1 - 0.16"],
+          "bevel": 0.024,
+          "style": { "finish": "fabric", "tint": "$chalk" }
+        }
+      ]
+    },
+    {
+      "id": "bench",
+      "sector": "laundry",
+      "layer": "layerLaundry",
+      "role": "inside",
+      "assembly": "bench",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "bx0": "pieces.bench.x0",
+            "bx1": "pieces.bench.x1",
+            "bz0": "pieces.bench.z0",
+            "bz1": "pieces.bench.z1",
+            "bSeatY": "yLaundry + 0.44"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "k",
+          "from": 0,
+          "to": 3,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "kz": "bz0 + 0.24 + k * ((bz1 - bz0 - 0.48) * 0.5)"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["bx0 + 0.06", "yLaundry", "kz - 0.045", "bx1 - 0.08", "yLaundry + 0.04", "kz + 0.045"],
+              "bevel": 0.006,
+              "style": { "finish": "iron", "tint": "$iron" },
+              "name": "bench-foot",
+              "contact": "ground",
+              "expectedY": "yLaundry"
+            },
+            {
+              "op": "box",
+              "bounds": ["bx0 + 0.08", "yLaundry + 0.038", "kz - 0.032", "bx0 + 0.15", "bSeatY + 0.46", "kz + 0.032"],
+              "style": { "finish": "iron", "tint": "$iron" }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx1 - 0.16", "yLaundry + 0.038", "kz - 0.032", "bx1 - 0.09", "bSeatY - 0.02", "kz + 0.032"],
+              "style": { "finish": "iron", "tint": "$iron" }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx0 + 0.08", "bSeatY - 0.06", "kz - 0.032", "bx1 - 0.09", "bSeatY", "kz + 0.032"],
+              "style": { "finish": "iron", "tint": "$iron" }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "s",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "sx": "bx0 + 0.14 + s * 0.155"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["sx", "bSeatY", "bz0", "sx + 0.125", "bSeatY + 0.048", "bz1"],
+              "bevel": 0.008,
+              "style": { "finish": "wood", "tint": "s % 2 == 0 ? $woodWarm : $cedar" }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "r",
+          "from": 0,
+          "to": 3,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "ry": "bSeatY + 0.14 + r * 0.125"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["bx0 + 0.09", "ry", "bz0", "bx0 + 0.135", "ry + 0.095", "bz1"],
+              "bevel": 0.008,
+              "style": { "finish": "wood", "tint": "$woodWarm" }
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["bx0 + 0.08", "bSeatY + 0.14", "bz0 + 0.02", "bx1 - 0.08", "bSeatY + 0.20", "bz0 + 0.11"],
+          "bevel": 0.008,
+          "style": { "finish": "wood", "tint": "$cedarDark" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["bx0 + 0.08", "bSeatY + 0.14", "bz1 - 0.11", "bx1 - 0.08", "bSeatY + 0.20", "bz1 - 0.02"],
+          "bevel": 0.008,
+          "style": { "finish": "wood", "tint": "$cedarDark" }
+        }
+      ]
+    },
+    {
+      "id": "washroom",
+      "sector": "laundry",
+      "layer": "layerLaundry",
+      "role": "inside",
+      "assembly": "washroom",
+      "body": [
+        {
+          "op": "use",
+          "prefab": "pendant-lamp",
+          "with": {
+            "cx": 4.8,
+            "ceilingY": "topLaundry",
+            "cz": 8.4,
+            "drop": 0.52,
+            "shadeTint": "$enamelTeal"
+          }
+        },
+        {
+          "op": "use",
+          "prefab": "pendant-lamp",
+          "with": {
+            "cx": 8.8,
+            "ceilingY": "topLaundry",
+            "cz": 7.5,
+            "drop": 0.52,
+            "shadeTint": "$enamelTeal"
+          }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["sectors.laundry.x0 + 0.02", "yLaundry + 1.42", "8.25", "sectors.laundry.x0 + 0.06", "yLaundry + 2.26", "9.60"],
+          "bevel": 0.008,
+          "style": { "finish": "timber", "tint": "$timberDark" }
+        },
+        {
+          "op": "signPlaque",
+          "center": ["sectors.laundry.x0 + 0.066", "yLaundry + 1.84", "8.925"],
+          "u": [0, 0, -1],
+          "v": [0, 1, 0],
+          "width": 1.22,
+          "height": 0.72,
+          "style": {
+            "finish": "enamel",
+            "tint": "$chalk",
+            "label": { "text": "WASH RULES\nNO DYE\nNO BLEACH", "fg": "$ink" }
+          }
+        },
+        {
+          "op": "lathe",
+          "origin": ["11.45", "yLaundry", "6.2"],
+          "axis": "y",
+          "profile": [
+            [0, 0.21],
+            [0.64, 0.24],
+            [0.68, 0.25],
+            [0.68, 0.21],
+            [0.10, 0.19]
+          ],
+          "segments": 14,
+          "capStart": true,
+          "capEnd": false,
+          "style": { "finish": "chrome", "tint": "$stainless" },
+          "name": "laundry-bin",
+          "contact": "ground",
+          "expectedY": "yLaundry"
+        },
+        {
+          "op": "ring",
+          "origin": ["11.45", "yLaundry + 0.67", "6.2"],
+          "axis": "y",
+          "rInner": 0.20,
+          "rOuter": 0.255,
+          "depth": 0.04,
+          "segments": 14,
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["sectors.laundry.x0 + 0.04", "yLaundry", "6.45", "sectors.laundry.x0 + 0.34", "yLaundry + 0.78", "6.92"],
+          "bevel": 0.015,
+          "style": { "finish": "steel", "tint": "$steelMid" },
+          "name": "laundry-sink-pedestal",
+          "contact": "ground",
+          "expectedY": "yLaundry"
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["sectors.laundry.x0 + 0.02", "yLaundry + 0.76", "6.40", "sectors.laundry.x0 + 0.44", "yLaundry + 0.88", "6.98"],
+          "bevel": 0.014,
+          "style": { "finish": "enamel", "tint": "$enamelWhite" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["sectors.laundry.x0 + 0.06", "yLaundry + 0.88", "6.69"],
+            ["sectors.laundry.x0 + 0.06", "yLaundry + 1.08", "6.69"],
+            ["sectors.laundry.x0 + 0.18", "yLaundry + 1.12", "6.69"],
+            ["sectors.laundry.x0 + 0.24", "yLaundry + 1.02", "6.69"]
+          ],
+          "radius": 0.012,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        }
+      ]
+    },
+    {
+      "id": "shelves",
+      "sector": "grocery",
+      "layer": "layerGrocery",
+      "role": "inside",
+      "assembly": "shelves",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "sx0": "pieces.shelves.x0",
+            "sx1": "pieces.shelves.x1",
+            "sz0": "pieces.shelves.z0",
+            "sz1": "pieces.shelves.z1",
+            "scx": "(sx0 + sx1) * 0.5",
+            "sTop": "yGrocery + pieces.shelves.h"
+          }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["sx0 + 0.02", "yGrocery", "sz0 + 0.02", "sx1 - 0.02", "yGrocery + 0.08", "sz1 - 0.02"],
+          "bevel": 0.008,
+          "style": { "finish": "steel", "tint": "$steelDark" },
+          "name": "shelves-plinth",
+          "contact": "ground",
+          "expectedY": "yGrocery"
+        },
+        {
+          "op": "box",
+          "bounds": ["scx - 0.022", "yGrocery + 0.08", "sz0 + 0.04", "scx + 0.022", "sTop - 0.04", "sz1 - 0.04"],
+          "style": { "finish": "steel", "tint": "$steelMid" }
+        },
+        {
+          "op": "repeat",
+          "var": "p",
+          "from": 0,
+          "to": 3,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "pz": "sz0 + 0.05 + p * ((sz1 - sz0 - 0.10) * 0.5)"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["scx - 0.055", "yGrocery + 0.04", "pz - 0.032", "scx + 0.055", "sTop", "pz + 0.032"],
+              "style": { "finish": "steel", "tint": "$iron" }
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["sx0 + 0.02", "yGrocery + 0.06", "sz0", "sx1 - 0.02", "sTop", "sz0 + 0.04"],
+          "bevel": 0.006,
+          "style": { "finish": "wood", "tint": "$timber" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["sx0 + 0.02", "yGrocery + 0.06", "sz1 - 0.04", "sx1 - 0.02", "sTop", "sz1"],
+          "bevel": 0.006,
+          "style": { "finish": "wood", "tint": "$timber" }
+        },
+        {
+          "op": "repeat",
+          "var": "t",
+          "from": 0,
+          "to": 5,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "ty": "yGrocery + 0.11 + t * 0.34"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["sx0 + 0.01", "ty", "sz0 + 0.04", "sx1 - 0.01", "ty + 0.036", "sz1 - 0.04"],
+              "style": { "finish": "wood", "tint": "$woodWarm" }
+            },
+            {
+              "op": "box",
+              "bounds": ["sx1 - 0.015", "ty - 0.006", "sz0 + 0.04", "sx1 + 0.012", "ty + 0.038", "sz1 - 0.04"],
+              "style": { "finish": "steel", "tint": "$amber" }
+            },
+            {
+              "op": "box",
+              "bounds": ["sx0 - 0.012", "ty - 0.006", "sz0 + 0.04", "sx0 + 0.015", "ty + 0.038", "sz1 - 0.04"],
+              "style": { "finish": "steel", "tint": "$amber" }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "b",
+          "from": 0,
+          "to": 5,
+          "body": [
+            {
+              "op": "use",
+              "prefab": "bottle",
+              "with": {
+                "cx": "sx1 - 0.16",
+                "y0": "yGrocery + 0.486",
+                "cz": "sz0 + 0.32 + b * 0.24",
+                "h": "0.23",
+                "r": "0.041",
+                "tint": "b == 0 ? $teal : (b == 1 ? $crimson : (b == 2 ? $amber : (b == 3 ? $leaf : $cobalt)))",
+                "labelTint": "b % 2 == 0 ? $cream : $white"
+              }
+            },
+            {
+              "op": "use",
+              "prefab": "bottle",
+              "with": {
+                "cx": "sx1 - 0.16",
+                "y0": "yGrocery + 0.826",
+                "cz": "sz0 + 0.42 + b * 0.26",
+                "h": "0.25",
+                "r": "0.044",
+                "tint": "b % 2 == 0 ? $enamelWhite : $orange",
+                "labelTint": "b % 2 == 0 ? $water : $lemon"
+              }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "k",
+          "from": 0,
+          "to": 12,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "kz": "sz0 + 0.36 + k * 0.28"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["sx1 - 0.28", "yGrocery + 1.166", "kz - 0.10", "sx1 - 0.06", "yGrocery + 1.43", "kz + 0.10"],
+              "bevel": 0.008,
+              "style": { "finish": "enamel", "tint": "k % 3 == 0 ? $lemon : (k % 3 == 1 ? $crimson : $cobalt)" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["sx1 - 0.26", "yGrocery + 1.506", "kz - 0.09", "sx1 - 0.07", "yGrocery + 1.72", "kz + 0.09"],
+              "bevel": 0.008,
+              "style": { "finish": "enamel", "tint": "k % 2 == 0 ? $orange : $leaf" }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "c",
+          "from": 0,
+          "to": 14,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "cz": "sz0 + 0.30 + c * 0.25",
+                "rowY": "c % 2 == 0 ? yGrocery + 0.146 : yGrocery + 0.486"
+              }
+            },
+            {
+              "op": "lathe",
+              "origin": ["sx1 - 0.36", "rowY", "cz"],
+              "axis": "y",
+              "profile": [
+                [0, 0.042],
+                [0.12, 0.042]
+              ],
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "enamel", "tint": "c % 3 == 0 ? $crimson : (c % 3 == 1 ? $teal : $gold)" }
+            },
+            {
+              "op": "lathe",
+              "origin": ["sx0 + 0.18", "yGrocery + 0.826", "cz"],
+              "axis": "y",
+              "profile": [
+                [0, 0.042],
+                [0.14, 0.042]
+              ],
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "enamel", "tint": "c % 2 == 0 ? $cobalt : $orange" }
+            }
+          ]
+        },
+        {
+          "op": "signPlaque",
+          "center": ["scx", "sTop - 0.24", "sz0 - 0.01"],
+          "u": [-1, 0, 0],
+          "v": [0, 1, 0],
+          "width": 0.82,
+          "height": 0.26,
+          "style": {
+            "finish": "enamel",
+            "tint": "$lake",
+            "label": { "text": "SNACKS", "fg": "$cream" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "coolers",
+      "sector": "grocery",
+      "layer": "layerGrocery",
+      "role": "inside",
+      "assembly": "coolers",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "cx0": "pieces.coolers.x0",
+            "cx1": "pieces.coolers.x1",
+            "cz0": "pieces.coolers.z0",
+            "cz1": "pieces.coolers.z1",
+            "cTop": "yGrocery + pieces.coolers.h",
+            "bayW": "pieces.coolers.w / 8"
+          }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0", "yGrocery", "cz0 + 0.02", "cx1", "yGrocery + 0.18", "cz1"],
+          "style": { "finish": "steel", "tint": "$steelDark" },
+          "name": "coolers-base",
+          "contact": "ground",
+          "expectedY": "yGrocery"
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0", "yGrocery + 0.18", "cz1 - 0.09", "cx1", "cTop - 0.28", "cz1"],
+          "style": { "finish": "enamel", "tint": "$enamelTeal" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0", "yGrocery + 0.18", "cz0 + 0.02", "cx0 + 0.08", "cTop", "cz1"],
+          "style": { "finish": "enamel", "tint": "$enamelTeal" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx1 - 0.08", "yGrocery + 0.18", "cz0 + 0.02", "cx1", "cTop", "cz1"],
+          "style": { "finish": "enamel", "tint": "$enamelTeal" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0 + 0.08", "cTop - 0.30", "cz0", "cx1 - 0.08", "cTop", "cz1"],
+          "style": { "finish": "enamel", "tint": "$enamelTeal" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0 + 0.09", "yGrocery + 0.22", "cz1 - 0.12", "cx1 - 0.09", "cTop - 0.33", "cz1 - 0.09"],
+          "style": { "finish": "emissive", "tint": "$warmGlow", "emissive": 0.72 }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx0 + 0.19", "cTop - 0.27", "cz0 + 0.03", "cx0 + 1.86", "cTop - 0.04", "cz0 + 0.06"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "louverBank",
+          "bounds": ["cx0 + 0.20", "cTop - 0.26", "cz0 - 0.01", "cx0 + 1.85", "cTop - 0.05", "cz0 + 0.03"],
+          "slatCount": 4,
+          "faceAxis": "z",
+          "style": { "finish": "steel", "tint": "$aluminum" }
+        },
+        {
+          "op": "box",
+          "bounds": ["cx1 - 1.86", "cTop - 0.27", "cz0 + 0.03", "cx1 - 0.19", "cTop - 0.04", "cz0 + 0.06"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "louverBank",
+          "bounds": ["cx1 - 1.85", "cTop - 0.26", "cz0 - 0.01", "cx1 - 0.20", "cTop - 0.05", "cz0 + 0.03"],
+          "slatCount": 4,
+          "faceAxis": "z",
+          "style": { "finish": "steel", "tint": "$aluminum" }
+        },
+        {
+          "op": "signPlaque",
+          "center": ["(cx0 + cx1) * 0.5", "cTop - 0.15", "cz0 - 0.01"],
+          "u": [-1, 0, 0],
+          "v": [0, 1, 0],
+          "width": 5.2,
+          "height": 0.22,
+          "style": {
+            "finish": "emissive",
+            "tint": "$lake",
+            "emissive": 0.65,
+            "label": { "text": "COLD   DRINKS", "fg": "$white" }
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "c",
+          "from": 0,
+          "to": 8,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "bx0": "cx0 + 0.08 + c * (bayW - 0.02)",
+                "bx1": "bx0 + bayW - 0.06",
+                "bcx": "(bx0 + bx1) * 0.5"
+              }
+            },
+            {
+              "op": "frame",
+              "bounds": ["bx0", "yGrocery + 0.19", "cz0", "bx1", "cTop - 0.31", "cz0 + 0.04"],
+              "thickness": 0.045,
+              "style": { "finish": "chrome", "tint": "$aluminum" }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx0 + 0.042", "yGrocery + 0.232", "cz0 + 0.01", "bx1 - 0.042", "cTop - 0.352", "cz0 + 0.03"],
+              "style": { "finish": "glass", "tint": "$glassTint", "opacity": 0.30 }
+            },
+            {
+              "op": "box",
+              "bounds": ["bx0 + 0.08", "yGrocery + 0.72", "cz0 - 0.035", "bx0 + 0.115", "yGrocery + 1.18", "cz0 + 0.005"],
+              "style": { "finish": "chrome", "tint": "$chrome" }
+            },
+            {
+              "op": "repeat",
+              "var": "row",
+              "from": 0,
+              "to": 4,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "ry": "yGrocery + 0.27 + row * 0.39"
+                  }
+                },
+                {
+                  "op": "box",
+                  "bounds": ["bx0 + 0.04", "ry", "cz0 + 0.08", "bx1 - 0.04", "ry + 0.026", "cz1 - 0.12"],
+                  "style": { "finish": "steel", "tint": "$chalk" }
+                },
+                {
+                  "op": "if",
+                  "test": "row == 1 && (c >= 2 && c <= 5)",
+                  "then": [
+                    {
+                      "op": "repeat",
+                      "var": "j",
+                      "from": 0,
+                      "to": 2,
+                      "body": [
+                        {
+                          "op": "use",
+                          "prefab": "bottle",
+                          "with": {
+                            "cx": "bcx - 0.22 + j * 0.44",
+                            "y0": "ry + 0.026",
+                            "cz": "cz0 + 0.22",
+                            "h": "0.23",
+                            "r": "0.042",
+                            "tint": "(c + j) % 3 == 0 ? $teal : ((c + j) % 3 == 1 ? $crimson : $amber)",
+                            "labelTint": "$white"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "op": "repeat",
+                      "var": "j",
+                      "from": 0,
+                      "to": 2,
+                      "body": [
+                        {
+                          "op": "lathe",
+                          "origin": ["bx0 + 0.22 + j * 0.26", "ry + 0.026", "cz0 + 0.22"],
+                          "axis": "y",
+                          "profile": [
+                            [0, 0.036],
+                            [0.135, 0.036]
+                          ],
+                          "segments": 6,
+                          "capStart": true,
+                          "capEnd": true,
+                          "style": { "finish": "enamel", "tint": "(c + row + j) % 4 == 0 ? $red : ((c + row + j) % 4 == 1 ? $cobalt : ((c + row + j) % 4 == 2 ? $emerald : $gold))" }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "box",
+                      "bounds": ["bx1 - 0.34", "ry + 0.026", "cz0 + 0.14", "bx1 - 0.14", "ry + 0.21", "cz0 + 0.30"],
+                      "style": { "finish": "enamel", "tint": "(c + row) % 2 == 0 ? $enamelWhite : $lemon" }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "sector": "grocery",
+      "layer": "layerGrocery",
+      "role": "inside",
+      "assembly": "display",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "dx0": "pieces.display.x0",
+            "dx1": "pieces.display.x1"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "i",
+          "from": 0,
+          "to": 5,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "cz": "dispZ0 + i * ((dispZ1 - dispZ0) / 5)",
+                "czNext": "cz + ((dispZ1 - dispZ0) / 5) - 0.06"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["dx0", "yGrocery", "cz", "dx1", "yGrocery + 0.86", "czNext"],
+              "bevel": 0.014,
+              "style": { "finish": "wood", "tint": "$woodWarm" },
+              "name": "display-crate",
+              "contact": "ground",
+              "expectedY": "yGrocery"
+            },
+            {
+              "op": "wedge",
+              "bounds": ["dx0 + 0.04", "yGrocery + 0.85", "cz + 0.04", "dx1 - 0.04", "yGrocery + 1.06", "czNext - 0.04"],
+              "slopeAxis": "x",
+              "slopeTop": ["yGrocery + 1.05", "yGrocery + 0.90"],
+              "style": { "finish": "wood", "tint": "$cedar" }
+            },
+            {
+              "op": "repeat",
+              "var": "f",
+              "from": 0,
+              "to": 4,
+              "body": [
+                {
+                  "op": "lathe",
+                  "origin": ["dx0 + 0.24 + (f % 2) * 0.34", "yGrocery + 0.98 + (1 - (f % 2)) * 0.06", "cz + 0.22 + (f < 2 ? 0 : 0.44)"],
+                  "axis": "y",
+                  "profile": [
+                    [0, 0.01],
+                    [0.045, 0.075],
+                    [0.10, 0.065],
+                    [0.12, 0]
+                  ],
+                  "segments": 8,
+                  "capStart": true,
+                  "capEnd": false,
+                  "style": { "finish": "enamel", "tint": "i % 3 == 0 ? $red : (i % 3 == 1 ? $lemon : $lime)" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "let",
+          "vars": {
+            "ix0": "-5.35",
+            "ix1": "-4.25",
+            "iz0": "max(zGroceryFront + 2.2, 6.45)",
+            "iz1": "iz0 + 1.35",
+            "icx": "(ix0 + ix1) * 0.5",
+            "icz": "(iz0 + iz1) * 0.5"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "lx",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "repeat",
+              "var": "lz",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "box",
+                  "bounds": ["(lx < 1 ? ix0 + 0.06 : ix1 - 0.12)", "yGrocery", "(lz < 1 ? iz0 + 0.06 : iz1 - 0.12)", "(lx < 1 ? ix0 + 0.12 : ix1 - 0.06)", "yGrocery + 0.72", "(lz < 1 ? iz0 + 0.12 : iz1 - 0.06)"],
+                  "style": { "finish": "steel", "tint": "$iron" },
+                  "name": "island-leg",
+                  "contact": "ground",
+                  "expectedY": "yGrocery"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["ix0", "yGrocery + 0.70", "iz0", "ix1", "yGrocery + 0.78", "iz1"],
+          "bevel": 0.012,
+          "style": { "finish": "wood", "tint": "$woodWarm" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["ix0 + 0.06", "yGrocery + 0.24", "iz0 + 0.06", "ix1 - 0.06", "yGrocery + 0.29", "iz1 - 0.06"],
+          "bevel": 0.008,
+          "style": { "finish": "wood", "tint": "$cedar" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["ix0 + 0.08", "yGrocery + 0.78", "iz0 + 0.10", "icx - 0.06", "yGrocery + 0.92", "icz - 0.05"],
+          "bevel": 0.010,
+          "style": { "finish": "wood", "tint": "$timber" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["icx + 0.06", "yGrocery + 0.78", "iz0 + 0.10", "ix1 - 0.08", "yGrocery + 0.92", "icz - 0.05"],
+          "bevel": 0.010,
+          "style": { "finish": "wood", "tint": "$timber" }
+        },
+        {
+          "op": "repeat",
+          "var": "p",
+          "from": 0,
+          "to": 6,
+          "body": [
+            {
+              "op": "lathe",
+              "origin": ["(p < 3 ? ix0 + 0.18 + (p % 3) * 0.12 : icx + 0.16 + (p % 3) * 0.12)", "yGrocery + 0.90", "iz0 + 0.32"],
+              "axis": "y",
+              "profile": [
+                [0, 0.02],
+                [0.04, 0.055],
+                [0.08, 0.045],
+                [0.10, 0]
+              ],
+              "segments": 8,
+              "capStart": true,
+              "capEnd": false,
+              "style": { "finish": "enamel", "tint": "p < 3 ? $orange : $foliageBright" }
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["icx - 0.14", "yGrocery + 0.78", "icz + 0.18", "icx + 0.14", "yGrocery + 0.88", "icz + 0.44"],
+          "bevel": 0.010,
+          "style": { "finish": "enamel", "tint": "$enamelTeal" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["icx", "yGrocery + 0.88", "icz + 0.31"],
+          "axis": "y",
+          "profile": [
+            [0, 0.028],
+            [0.18, 0.022],
+            [0.20, 0.14],
+            [0.22, 0.15]
+          ],
+          "segments": 12,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "ring",
+          "origin": ["icx", "yGrocery + 0.98", "icz + 0.18"],
+          "axis": "z",
+          "rInner": 0.06,
+          "rOuter": 0.085,
+          "depth": 0.032,
+          "segments": 12,
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        }
+      ]
+    },
+    {
+      "id": "checkout",
+      "sector": "grocery",
+      "layer": "layerGrocery",
+      "role": "inside",
+      "assembly": "checkout",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "kx0": "pieces.checkout.x0",
+            "kx1": "pieces.checkout.x1",
+            "kz0": "pieces.checkout.z0",
+            "kz1": "pieces.checkout.z1",
+            "kTop": "yGrocery + pieces.checkout.h"
+          }
+        },
+        {
+          "op": "box",
+          "bounds": ["kx0 + 0.05", "yGrocery", "kz0 + 0.05", "kx1 - 0.05", "yGrocery + 0.12", "kz1 - 0.05"],
+          "style": { "finish": "steel", "tint": "$iron" },
+          "name": "checkout-plinth",
+          "contact": "ground",
+          "expectedY": "yGrocery"
+        },
+        {
+          "op": "box",
+          "bounds": ["kx0 + 0.02", "yGrocery + 0.12", "kz0 + 0.02", "kx1 - 0.02", "kTop - 0.08", "kz1 - 0.02"],
+          "style": { "finish": "wood", "tint": "$timber" }
+        },
+        {
+          "op": "repeat",
+          "var": "s",
+          "from": 0,
+          "to": 6,
+          "body": [
+            {
+              "op": "beveledBox",
+              "bounds": ["kx0", "yGrocery + 0.16", "kz0 + 0.12 + s * 0.45", "kx0 + 0.05", "kTop - 0.12", "kz0 + 0.44 + s * 0.45"],
+              "bevel": 0.008,
+              "style": { "finish": "wood", "tint": "$woodWarm" }
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["kx0 - 0.04", "kTop - 0.08", "kz0 - 0.04", "kx1 + 0.02", "kTop", "kz1 + 0.04"],
+          "bevel": 0.014,
+          "style": { "finish": "wood", "tint": "$cedar" }
+        },
+        {
+          "op": "use",
+          "prefab": "checkout-register",
+          "with": {
+            "cx": "-1.35",
+            "y0": "kTop",
+            "cz": "6.82"
+          }
+        },
+        {
+          "op": "lathe",
+          "origin": ["kx0 + 0.10", "kTop", "kz0 + 0.25"],
+          "axis": "y",
+          "profile": [
+            [0, 0.026],
+            [0.02, 0.016],
+            [0.44, 0.016]
+          ],
+          "segments": 10,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["kx0 + 0.10", "kTop", "kz1 - 0.85"],
+          "axis": "y",
+          "profile": [
+            [0, 0.026],
+            [0.02, 0.016],
+            [0.44, 0.016]
+          ],
+          "segments": 10,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "box",
+          "bounds": ["kx0 + 0.088", "kTop + 0.06", "kz0 + 0.25", "kx0 + 0.112", "kTop + 0.42", "kz1 - 0.85"],
+          "style": { "finish": "glass", "tint": "$glassTint", "opacity": 0.28 }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["-0.32", "kTop + 0.08", "5.85", "-0.02", "kTop + 1.18", "8.15"],
+          "bevel": 0.014,
+          "style": { "finish": "timber", "tint": "$timberDark" }
+        },
+        {
+          "op": "repeat",
+          "var": "p",
+          "from": 0,
+          "to": 6,
+          "body": [
+            {
+              "op": "box",
+              "bounds": ["-0.30", "kTop + 0.30 + (p % 2) * 0.35", "6.05 + p * 0.32", "-0.16", "kTop + 0.44 + (p % 2) * 0.35", "6.27 + p * 0.32"],
+              "style": { "finish": "enamel", "tint": "p % 3 == 0 ? $red : (p % 3 == 1 ? $gold : $cobalt)" }
+            }
+          ]
+        },
+        {
+          "op": "signPlaque",
+          "center": ["-1.25", "topGrocery - 0.42", "6.55"],
+          "u": [-1, 0, 0],
+          "v": [0, 1, 0],
+          "width": 1.15,
+          "height": 0.32,
+          "style": {
+            "finish": "enamel",
+            "tint": "$garnet",
+            "label": { "text": "CAJA", "fg": "$cream" }
+          }
+        },
+        {
+          "op": "use",
+          "prefab": "pendant-lamp",
+          "with": {
+            "cx": "-1.35",
+            "ceilingY": "topGrocery",
+            "cz": "6.85",
+            "drop": 0.50,
+            "shadeTint": "$teal"
+          }
+        },
+        {
+          "op": "use",
+          "prefab": "pendant-lamp",
+          "with": {
+            "cx": "-5.10",
+            "ceilingY": "topGrocery",
+            "cz": "8.45",
+            "drop": 0.52,
+            "shadeTint": "$teal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stock",
+      "sector": "grocery",
+      "layer": "layerGrocery",
+      "role": "inside",
+      "assembly": "stock",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "rx0": "-1.35",
+            "rx1": "-0.18",
+            "rz0": "8.85",
+            "rz1": "10.35"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "px",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "repeat",
+              "var": "pz",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "box",
+                  "bounds": ["(px < 1 ? rx0 : rx1 - 0.05)", "yGrocery", "(pz < 1 ? rz0 : rz1 - 0.05)", "(px < 1 ? rx0 + 0.05 : rx1)", "yGrocery + 1.82", "(pz < 1 ? rz0 + 0.05 : rz1)"],
+                  "style": { "finish": "steel", "tint": "$steelDark" },
+                  "name": "stock-rack-post",
+                  "contact": "ground",
+                  "expectedY": "yGrocery"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "lv",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "ly": "yGrocery + 0.14 + lv * 0.46"
+              }
+            },
+            {
+              "op": "box",
+              "bounds": ["rx0 + 0.02", "ly", "rz0 + 0.02", "rx1 - 0.02", "ly + 0.035", "rz1 - 0.02"],
+              "style": { "finish": "steel", "tint": "$steelLight" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["rx0 + 0.12", "ly + 0.035", "rz0 + 0.14", "rx1 - 0.12", "ly + 0.34", "rz0 + 0.68"],
+              "bevel": 0.010,
+              "style": { "finish": "wood", "tint": "lv % 2 == 0 ? $sand : $cedar" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["rx0 + 0.14", "ly + 0.035", "rz0 + 0.78", "rx1 - 0.14", "ly + 0.32", "rz1 - 0.12"],
+              "bevel": 0.010,
+              "style": { "finish": "wood", "tint": "lv % 2 == 0 ? $cedar : $sand" }
+            }
+          ]
+        },
+        {
+          "op": "let",
+          "vars": {
+            "plx0": "-2.65",
+            "plx1": "-1.65",
+            "plz0": "9.25",
+            "plz1": "10.25"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "r",
+          "from": 0,
+          "to": 3,
+          "body": [
+            {
+              "op": "box",
+              "bounds": ["plx0 + 0.04 + r * 0.42", "yGrocery", "plz0", "plx0 + 0.12 + r * 0.42", "yGrocery + 0.08", "plz1"],
+              "style": { "finish": "wood", "tint": "$timberDark" },
+              "name": "stock-pallet-runner",
+              "contact": "ground",
+              "expectedY": "yGrocery"
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "s",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "box",
+              "bounds": ["plx0", "yGrocery + 0.08", "plz0 + 0.02 + s * 0.25", "plx1", "yGrocery + 0.11", "plz0 + 0.21 + s * 0.25"],
+              "style": { "finish": "wood", "tint": "$timber" }
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["plx0 + 0.08", "yGrocery + 0.11", "plz0 + 0.08", "plx1 - 0.08", "yGrocery + 0.52", "plz1 - 0.08"],
+          "bevel": 0.012,
+          "style": { "finish": "wood", "tint": "$sand" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["plx0 + 0.14", "yGrocery + 0.52", "plz0 + 0.14", "plx1 - 0.18", "yGrocery + 0.86", "plz1 - 0.18"],
+          "bevel": 0.012,
+          "style": { "finish": "enamel", "tint": "$rust" }
+        },
+        {
+          "op": "use",
+          "prefab": "pendant-lamp",
+          "with": {
+            "cx": "-8.00",
+            "ceilingY": "topGrocery",
+            "cz": "8.45",
+            "drop": 0.52,
+            "shadeTint": "$teal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "couch",
+      "sector": "apartment",
+      "layer": "layerApt",
+      "role": "inside",
+      "assembly": "couch",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "cx0": "pieces.couch.x0",
+            "cx1": "pieces.couch.x1",
+            "cz0": "pieces.couch.z0",
+            "cz1": "pieces.couch.z1"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "lx",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "repeat",
+              "var": "lz",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "lathe",
+                  "origin": ["(lx < 1 ? cx0 + 0.16 : cx1 - 0.16)", "yApt", "(lz < 1 ? cz0 + 0.14 : cz1 - 0.14)"],
+                  "axis": "y",
+                  "profile": [
+                    [0, 0.036],
+                    [0.175, 0.052]
+                  ],
+                  "segments": 10,
+                  "capStart": true,
+                  "capEnd": true,
+                  "style": { "finish": "timber", "tint": "$timberDark" },
+                  "name": "couch-leg",
+                  "contact": "ground",
+                  "expectedY": "yApt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["cx0 + 0.04", "yApt + 0.13", "cz0 + 0.04", "cx1 - 0.04", "yApt + 0.28", "cz1 - 0.04"],
+          "bevel": 0.018,
+          "style": { "finish": "fabric", "tint": "#1a5c78" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["cx0 + 0.01", "yApt + 0.24", "cz1 - 0.295", "cx1 - 0.01", "yApt + 0.90", "cz1"],
+          "bevel": 0.035,
+          "style": { "finish": "fabric", "tint": "#1a5c78" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["cx0", "yApt + 0.24", "cz0 + 0.02", "cx0 + 0.25", "yApt + 0.68", "cz1 - 0.06"],
+          "bevel": 0.032,
+          "style": { "finish": "fabric", "tint": "#216e8a" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["cx1 - 0.25", "yApt + 0.24", "cz0 + 0.02", "cx1", "yApt + 0.68", "cz1 - 0.06"],
+          "bevel": 0.032,
+          "style": { "finish": "fabric", "tint": "#216e8a" }
+        },
+        {
+          "op": "repeat",
+          "var": "c",
+          "from": 0,
+          "to": 3,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "sx0": "cx0 + 0.28 + c * 0.82"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["sx0", "yApt + 0.285", "cz0", "sx0 + 0.78", "yApt + 0.45", "cz1 - 0.31"],
+              "bevel": 0.028,
+              "style": { "finish": "fabric", "tint": "#267c98" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["sx0 + 0.03", "yApt + 0.455", "cz1 - 0.43", "sx0 + 0.75", "yApt + 0.84", "cz1 - 0.30"],
+              "bevel": 0.032,
+              "style": { "finish": "fabric", "tint": "#267c98" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["sx0 + 0.14", "yApt + 0.45", "cz1 - 0.56", "sx0 + 0.58", "yApt + 0.76", "cz1 - 0.39"],
+              "bevel": 0.032,
+              "style": { "finish": "fabric", "tint": "c == 1 ? $lemon : (c == 0 ? $leaf : $blush)" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "sector": "apartment",
+      "layer": "layerApt",
+      "role": "inside",
+      "assembly": "table",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "tx0": "pieces.table.x0",
+            "tx1": "pieces.table.x1",
+            "tz0": "pieces.table.z0",
+            "tz1": "pieces.table.z1",
+            "tcx": "(tx0 + tx1) * 0.5",
+            "tcz": "(tz0 + tz1) * 0.5",
+            "tTop": "yApt + 0.58"
+          }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["tcx - 0.26", "yApt", "tcz - 0.22", "tcx + 0.26", "yApt + 0.055", "tcz + 0.22"],
+          "bevel": 0.010,
+          "style": { "finish": "timber", "tint": "$timberDark" },
+          "name": "table-pedestal-base",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "lathe",
+          "origin": ["tcx", "yApt + 0.05", "tcz"],
+          "axis": "y",
+          "profile": [
+            [0, 0.14],
+            [0.06, 0.08],
+            [0.24, 0.06],
+            [0.36, 0.09],
+            [0.48, 0.12]
+          ],
+          "segments": 12,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "timber", "tint": "$timberDark" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["tx0", "tTop - 0.06", "tz0", "tx1", "tTop", "tz1"],
+          "bevel": 0.014,
+          "style": { "finish": "wood", "tint": "$woodWarm" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["tcx - 0.16", "tTop", "tcz - 0.12", "tcx + 0.16", "tTop + 0.04", "tcz + 0.12"],
+          "bevel": 0.008,
+          "style": { "finish": "enamel", "tint": "$cobalt" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["tx0 + 0.18", "tTop", "tz1 - 0.18"],
+          "axis": "y",
+          "profile": [
+            [0, 0.044],
+            [0.105, 0.046],
+            [0.105, 0.038],
+            [0.012, 0.036]
+          ],
+          "segments": 12,
+          "capStart": true,
+          "capEnd": false,
+          "style": { "finish": "enamel", "tint": "$chalk" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["tx0 + 0.22", "tTop + 0.025", "tz1 - 0.18"],
+            ["tx0 + 0.26", "tTop + 0.052", "tz1 - 0.18"],
+            ["tx0 + 0.22", "tTop + 0.082", "tz1 - 0.18"]
+          ],
+          "radius": 0.009,
+          "segments": 6,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "enamel", "tint": "$chalk" }
+        },
+        {
+          "op": "repeat",
+          "var": "s",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "cx": "s < 1 ? tx0 - 0.34 : tx1 + 0.34",
+                "backX": "s < 1 ? cx - 0.15 : cx + 0.15"
+              }
+            },
+            {
+              "op": "repeat",
+              "var": "lx",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "repeat",
+                  "var": "lz",
+                  "from": 0,
+                  "to": 2,
+                  "body": [
+                    {
+                      "op": "box",
+                      "bounds": ["cx + (lx < 1 ? -0.17 : 0.13)", "yApt", "tcz + (lz < 1 ? -0.17 : 0.13)", "cx + (lx < 1 ? -0.13 : 0.17)", "yApt + 0.42", "tcz + (lz < 1 ? -0.13 : 0.17)"],
+                      "style": { "finish": "timber", "tint": "$timber" },
+                      "name": "chair-leg",
+                      "contact": "ground",
+                      "expectedY": "yApt"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["cx - 0.19", "yApt + 0.41", "tcz - 0.19", "cx + 0.19", "yApt + 0.45", "tcz + 0.19"],
+              "bevel": 0.008,
+              "style": { "finish": "wood", "tint": "$woodWarm" }
+            },
+            {
+              "op": "box",
+              "bounds": ["backX - 0.025", "yApt + 0.45", "tcz - 0.18", "backX + 0.025", "yApt + 0.86", "tcz - 0.14"],
+              "style": { "finish": "timber", "tint": "$timber" }
+            },
+            {
+              "op": "box",
+              "bounds": ["backX - 0.025", "yApt + 0.45", "tcz + 0.14", "backX + 0.025", "yApt + 0.86", "tcz + 0.18"],
+              "style": { "finish": "timber", "tint": "$timber" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["backX - 0.025", "yApt + 0.68", "tcz - 0.18", "backX + 0.025", "yApt + 0.86", "tcz + 0.18"],
+              "bevel": 0.006,
+              "style": { "finish": "wood", "tint": "$woodWarm" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bed",
+      "sector": "apartment",
+      "layer": "layerApt",
+      "role": "inside",
+      "assembly": "bed",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "bx0": "pieces.bed.x0",
+            "bx1": "pieces.bed.x1"
+          }
+        },
+        {
+          "op": "repeat",
+          "var": "lx",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "repeat",
+              "var": "lz",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "box",
+                  "bounds": ["(lx < 1 ? bx0 : bx1 - 0.08)", "yApt", "(lz < 1 ? bedZ0 : bedZ1 - 0.08)", "(lx < 1 ? bx0 + 0.08 : bx1)", "yApt + (lx < 1 ? 0.88 : 0.48)", "(lz < 1 ? bedZ0 + 0.08 : bedZ1)"],
+                  "style": { "finish": "timber", "tint": "$timber" },
+                  "name": "bed-post",
+                  "contact": "ground",
+                  "expectedY": "yApt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["bx0", "yApt + 0.42", "bedZ0 + 0.06", "bx0 + 0.09", "yApt + 0.88", "bedZ1 - 0.06"],
+          "bevel": 0.012,
+          "style": { "finish": "wood", "tint": "$cedar" }
+        },
+        {
+          "op": "box",
+          "bounds": ["bx0 + 0.04", "yApt + 0.18", "bedZ0 + 0.02", "bx1 - 0.04", "yApt + 0.36", "bedZ1 - 0.02"],
+          "style": { "finish": "wood", "tint": "$timberDark" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["bx0 + 0.09", "yApt + 0.35", "bedZ0 + 0.06", "bx1 - 0.05", "yApt + 0.56", "bedZ1 - 0.06"],
+          "bevel": 0.028,
+          "style": { "finish": "fabric", "tint": "$cream" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["bx0 + 0.72", "yApt + 0.52", "bedZ0 + 0.03", "bx1 - 0.02", "yApt + 0.62", "bedZ1 - 0.03"],
+          "bevel": 0.022,
+          "style": { "finish": "fabric", "tint": "$terracotta" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["bx0 + 0.72", "yApt + 0.55", "bedZ0 + 0.04", "bx0 + 1.02", "yApt + 0.64", "bedZ1 - 0.04"],
+          "bevel": 0.018,
+          "style": { "finish": "fabric", "tint": "$gold" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["bx0 + 0.14", "yApt + 0.55", "bedZ0 + 0.22", "bx0 + 0.56", "yApt + 0.72", "bedZ0 + 0.88"],
+          "bevel": 0.032,
+          "style": { "finish": "fabric", "tint": "$chalk" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["bx0 + 0.14", "yApt + 0.55", "bedZ1 - 0.88", "bx0 + 0.56", "yApt + 0.72", "bedZ1 - 0.22"],
+          "bevel": 0.032,
+          "style": { "finish": "fabric", "tint": "$blush" }
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "sector": "apartment",
+      "layer": "layerApt",
+      "role": "inside",
+      "assembly": "counter",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "kx0": "pieces.counter.x0",
+            "kx1": "pieces.counter.x1",
+            "kz0": "pieces.counter.z0",
+            "kz1": "pieces.counter.z1",
+            "kTop": "yApt + 0.94"
+          }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["kx0", "yApt", "kz0 - 0.06", "kx0 + 0.82", "yApt + 1.82", "kz1 + 0.06"],
+          "bevel": 0.025,
+          "style": { "finish": "enamel", "tint": "$enamelCream" },
+          "name": "apartment-fridge",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["kx0 + 0.03", "yApt + 1.24", "kz0 - 0.09", "kx0 + 0.79", "yApt + 1.78", "kz0 - 0.05"],
+          "bevel": 0.012,
+          "style": { "finish": "enamel", "tint": "$enamelWhite" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["kx0 + 0.03", "yApt + 0.06", "kz0 - 0.09", "kx0 + 0.79", "yApt + 1.20", "kz0 - 0.05"],
+          "bevel": 0.012,
+          "style": { "finish": "enamel", "tint": "$enamelWhite" }
+        },
+        {
+          "op": "box",
+          "bounds": ["kx0 + 0.66", "yApt + 1.34", "kz0 - 0.125", "kx0 + 0.70", "yApt + 1.56", "kz0 - 0.085"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["kx0 + 0.66", "yApt + 0.86", "kz0 - 0.125", "kx0 + 0.70", "yApt + 1.12", "kz0 - 0.085"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "box",
+          "bounds": ["kx0 + 0.86", "yApt", "kz0 + 0.04", "-6.45", "yApt + 0.10", "kz1"],
+          "style": { "finish": "timber", "tint": "$timberDark" },
+          "name": "counter-toe-left",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "box",
+          "bounds": ["kx0 + 0.86", "yApt + 0.10", "kz0 + 0.02", "-6.45", "kTop - 0.05", "kz1"],
+          "style": { "finish": "wood", "tint": "$woodWarm" }
+        },
+        {
+          "op": "box",
+          "bounds": ["kx0 + 0.86", "kTop - 0.05", "kz0", "-8.05", "kTop", "kz1"],
+          "style": { "finish": "concrete", "tint": "$limestone" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-7.25", "kTop - 0.05", "kz0", "-6.45", "kTop", "kz1"],
+          "style": { "finish": "concrete", "tint": "$limestone" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-8.05", "kTop - 0.05", "kz0", "-7.25", "kTop", "kz0 + 0.10"],
+          "style": { "finish": "concrete", "tint": "$limestone" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-8.05", "kTop - 0.05", "kz1 - 0.14", "-7.25", "kTop", "kz1"],
+          "style": { "finish": "concrete", "tint": "$limestone" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-8.05", "kTop - 0.22", "kz0 + 0.10", "-7.25", "kTop - 0.19", "kz1 - 0.14"],
+          "style": { "finish": "chrome", "tint": "$stainless" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-8.05", "kTop - 0.20", "kz0 + 0.10", "-8.02", "kTop - 0.04", "kz1 - 0.14"],
+          "style": { "finish": "chrome", "tint": "$stainless" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-7.28", "kTop - 0.20", "kz0 + 0.10", "-7.25", "kTop - 0.04", "kz1 - 0.14"],
+          "style": { "finish": "chrome", "tint": "$stainless" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-8.02", "kTop - 0.20", "kz0 + 0.10", "-7.28", "kTop - 0.04", "kz0 + 0.13"],
+          "style": { "finish": "chrome", "tint": "$stainless" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-8.02", "kTop - 0.20", "kz1 - 0.17", "-7.28", "kTop - 0.04", "kz1 - 0.14"],
+          "style": { "finish": "chrome", "tint": "$stainless" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["-7.65", "kTop - 0.01", "kz1 - 0.08"],
+            ["-7.65", "kTop + 0.20", "kz1 - 0.08"],
+            ["-7.65", "kTop + 0.26", "kz1 - 0.17"],
+            ["-7.65", "kTop + 0.20", "kz1 - 0.26"],
+            ["-7.65", "kTop + 0.12", "kz1 - 0.27"]
+          ],
+          "radius": 0.013,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["-6.44", "yApt", "kz0 - 0.02", "-5.54", "kTop + 0.01", "kz1 + 0.04"],
+          "bevel": 0.014,
+          "style": { "finish": "enamel", "tint": "$enamelWhite" },
+          "name": "apartment-stove",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "box",
+          "bounds": ["-6.44", "kTop", "kz1 - 0.10", "-5.54", "kTop + 0.18", "kz1 + 0.04"],
+          "style": { "finish": "steel", "tint": "$steelDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-6.36", "yApt + 0.16", "kz0 - 0.035", "-5.62", "yApt + 0.64", "kz0 - 0.015"],
+          "style": { "finish": "glass", "tint": "$glassDark", "opacity": 0.72 }
+        },
+        {
+          "op": "box",
+          "bounds": ["-6.36", "yApt + 0.66", "kz0 - 0.065", "-5.62", "yApt + 0.70", "kz0 - 0.02"],
+          "style": { "finish": "chrome", "tint": "$chrome" }
+        },
+        {
+          "op": "repeat",
+          "var": "k",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "lathe",
+              "origin": ["-6.32 + k * 0.22", "yApt + 0.82", "kz0 - 0.02"],
+              "axis": "z",
+              "profile": [
+                [0, 0.026],
+                [-0.028, 0.024]
+              ],
+              "segments": 10,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "chrome", "tint": "$chrome" }
+            },
+            {
+              "op": "ring",
+              "origin": ["-6.22 + (k % 2) * 0.44", "kTop + 0.02", "kz0 + 0.18 + (k < 2 ? 0 : 0.30)"],
+              "axis": "y",
+              "rInner": 0.065,
+              "rOuter": 0.105,
+              "depth": 0.022,
+              "segments": 12,
+              "style": { "finish": "iron", "tint": "$iron" }
+            }
+          ]
+        },
+        {
+          "op": "box",
+          "bounds": ["-6.44", "yApt + 1.62", "kz0 + 0.04", "-5.54", "yApt + 1.88", "kz1 + 0.04"],
+          "style": { "finish": "chrome", "tint": "$stainless" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-6.16", "yApt + 1.88", "kz1 - 0.26", "-5.82", "topApt", "kz1 + 0.04"],
+          "style": { "finish": "chrome", "tint": "$stainless" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-8.75", "yApt + 1.64", "kz1 - 0.26", "-6.75", "yApt + 1.69", "kz1 + 0.04"],
+          "style": { "finish": "wood", "tint": "$timber" }
+        },
+        {
+          "op": "repeat",
+          "var": "pl",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "lathe",
+              "origin": ["-8.45 + pl * 0.42", "yApt + 1.69", "kz1 - 0.11"],
+              "axis": "y",
+              "profile": [
+                [0, 0.06],
+                [0.11, 0.095],
+                [0.11, 0.08],
+                [0.02, 0.05]
+              ],
+              "segments": 10,
+              "capStart": true,
+              "capEnd": false,
+              "style": { "finish": "enamel", "tint": "pl % 2 == 0 ? $chalk : $teal" }
+            }
+          ]
+        },
+        {
+          "op": "box",
+          "bounds": ["-5.53", "yApt", "kz0 + 0.04", "kx1", "yApt + 0.10", "kz1"],
+          "style": { "finish": "timber", "tint": "$timberDark" },
+          "name": "counter-toe-right",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "box",
+          "bounds": ["-5.53", "yApt + 0.10", "kz0 + 0.02", "kx1", "kTop - 0.05", "kz1"],
+          "style": { "finish": "wood", "tint": "$woodWarm" }
+        },
+        {
+          "op": "box",
+          "bounds": ["-5.53", "kTop - 0.05", "kz0", "kx1", "kTop", "kz1"],
+          "style": { "finish": "concrete", "tint": "$limestone" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["-4.68", "kTop", "11.28"],
+          "axis": "y",
+          "profile": [
+            [0, 0.11],
+            [0.24, 0.15]
+          ],
+          "segments": 12,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brick", "tint": "$terracotta" }
+        },
+        {
+          "op": "repeat",
+          "var": "lf",
+          "from": 0,
+          "to": 5,
+          "body": [
+            {
+              "op": "tube",
+              "points": [
+                ["-4.68", "kTop + 0.22", "11.28"],
+                ["-4.68 + cos(lf * 1.25) * 0.14", "kTop + 0.36 + (lf % 2) * 0.08", "11.28 + sin(lf * 1.25) * 0.14"]
+              ],
+              "radius": 0.032,
+              "segments": 6,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "fabric", "tint": "lf % 2 == 0 ? $foliageBright : $foliage" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "living",
+      "sector": "apartment",
+      "layer": "layerApt",
+      "role": "inside",
+      "assembly": "living",
+      "body": [
+        {
+          "op": "let",
+          "vars": {
+            "apt": "sectors.apartment",
+            "aptDoor": "portals['landing-apartment']",
+            "radWin": "portals['apartment-window-88']",
+            "ax0": "apt.x0",
+            "ax1": "apt.x1",
+            "az0": "apt.z0",
+            "az1": "apt.z1",
+            "wX": "apt.x0 + 0.02",
+            "radX": "radWin.cx",
+            "radZ0": "az0 + 0.045",
+            "radZ1": "az0 + 0.225",
+            "radZC": "(radZ0 + radZ1) * 0.5"
+          }
+        },
+        {
+          "op": "box",
+          "bounds": ["ax0 + 0.020", "yApt", "az0", "ax1 - 0.020", "yApt + 0.11", "az0 + 0.020"],
+          "style": { "finish": "timber", "tint": "$enamelCream" },
+          "name": "living-baseboard-s",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "box",
+          "bounds": ["ax0 + 0.020", "yApt", "az1 - 0.020", "ax1 - 0.020", "yApt + 0.11", "az1"],
+          "style": { "finish": "timber", "tint": "$enamelCream" },
+          "name": "living-baseboard-n",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "box",
+          "bounds": ["ax0", "yApt", "az0", "ax0 + 0.020", "yApt + 0.11", "az1"],
+          "style": { "finish": "timber", "tint": "$enamelCream" },
+          "name": "living-baseboard-w",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "box",
+          "bounds": ["ax1 - 0.020", "yApt", "az0", "ax1", "yApt + 0.11", "aptDoor.z0"],
+          "style": { "finish": "timber", "tint": "$enamelCream" },
+          "name": "living-baseboard-e-s",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "box",
+          "bounds": ["ax1 - 0.020", "yApt", "aptDoor.z1", "ax1", "yApt + 0.11", "az1"],
+          "style": { "finish": "timber", "tint": "$enamelCream" },
+          "name": "living-baseboard-e-n",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["ax0", "topApt - 0.09", "az0", "ax1", "topApt", "az0 + 0.045"],
+          "bevel": 0.012,
+          "style": { "finish": "timber", "tint": "$enamelCream" },
+          "name": "living-crown-s",
+          "contact": "ceiling",
+          "expectedY": "topApt"
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["ax0", "topApt - 0.09", "az1 - 0.045", "ax1", "topApt", "az1"],
+          "bevel": 0.012,
+          "style": { "finish": "timber", "tint": "$enamelCream" },
+          "name": "living-crown-n",
+          "contact": "ceiling",
+          "expectedY": "topApt"
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["ax0", "topApt - 0.09", "az0 + 0.045", "ax0 + 0.045", "topApt", "az1 - 0.045"],
+          "bevel": 0.012,
+          "style": { "finish": "timber", "tint": "$enamelCream" },
+          "name": "living-crown-w",
+          "contact": "ceiling",
+          "expectedY": "topApt"
+        },
+        {
+          "op": "beveledBox",
+          "bounds": ["ax1 - 0.045", "topApt - 0.09", "az0 + 0.045", "ax1", "topApt", "az1 - 0.045"],
+          "bevel": 0.012,
+          "style": { "finish": "timber", "tint": "$enamelCream" },
+          "name": "living-crown-e",
+          "contact": "ceiling",
+          "expectedY": "topApt"
+        },
+        {
+          "op": "repeat",
+          "var": "rfx",
+          "from": 0,
+          "to": 2,
+          "body": [
+            {
+              "op": "repeat",
+              "var": "rfz",
+              "from": 0,
+              "to": 2,
+              "body": [
+                {
+                  "op": "let",
+                  "vars": {
+                    "footX": "rfx == 0 ? (radX - 0.37) : (radX + 0.37)",
+                    "footZ": "rfz == 0 ? (radZ0 + 0.028) : (radZ1 - 0.028)"
+                  }
+                },
+                {
+                  "op": "beveledBox",
+                  "bounds": ["footX - 0.020", "yApt", "footZ - 0.018", "footX + 0.020", "yApt + 0.075", "footZ + 0.018"],
+                  "bevel": 0.004,
+                  "style": { "finish": "iron", "tint": "$charcoal" },
+                  "name": "living-radiator-foot-${rfx}-${rfz}",
+                  "contact": "ground",
+                  "expectedY": "yApt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "fi",
+          "from": 0,
+          "to": 7,
+          "body": [
+            {
+              "op": "let",
+              "vars": {
+                "plateX": "radX - 0.39 + fi * 0.13"
+              }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["plateX - 0.022", "yApt + 0.065", "radZ0", "plateX + 0.022", "yApt + 0.68", "radZ1"],
+              "bevel": 0.012,
+              "style": { "finish": "iron", "tint": "$iron" }
+            }
+          ]
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["radX - 0.42", "yApt + 0.11", "radZC"],
+            ["radX + 0.42", "yApt + 0.11", "radZC"]
+          ],
+          "radius": 0.026,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "iron", "tint": "$steelDark" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["radX - 0.42", "yApt + 0.62", "radZC"],
+            ["radX + 0.42", "yApt + 0.62", "radZC"]
+          ],
+          "radius": 0.026,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "iron", "tint": "$steelDark" }
+        },
+        {
+          "op": "tube",
+          "points": [
+            ["radX + 0.47", "yApt", "radZC"],
+            ["radX + 0.47", "yApt + 0.11", "radZC"],
+            ["radX + 0.41", "yApt + 0.11", "radZC"]
+          ],
+          "radius": 0.018,
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brassDark" },
+          "name": "living-radiator-riser",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "lathe",
+          "origin": ["radX + 0.47", "yApt", "radZC"],
+          "axis": "y",
+          "profile": [
+            [0, 0.036],
+            [0.016, 0.022]
+          ],
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["radX + 0.47", "yApt + 0.11", "radZC"],
+          "axis": "y",
+          "profile": [
+            [0, 0.024],
+            [0.045, 0.024],
+            [0.055, 0.012],
+            [0.090, 0.012]
+          ],
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["radX + 0.47", "yApt + 0.20", "radZC"],
+          "axis": "y",
+          "profile": [
+            [0, 0.042],
+            [0.016, 0.042]
+          ],
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "enamel", "tint": "$wine" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["radX - 0.41", "yApt + 0.58", "radZC"],
+          "axis": "x",
+          "profile": [
+            [0, 0.012],
+            [-0.026, 0.012],
+            [-0.038, 0.008]
+          ],
+          "segments": 8,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "brass", "tint": "$brass" }
+        },
+        {
+          "op": "forEach",
+          "in": "apt.portals",
+          "as": "wp",
+          "where": "wp.kind == 'window' && wp.to == 'apartment' && wp.from == 'sidewalk'",
+          "body": [
+            {
+              "op": "tube",
+              "points": [
+                ["wp.x0 - 0.28", "wp.y1 + 0.12", "az0 + 0.075"],
+                ["wp.x1 + 0.28", "wp.y1 + 0.12", "az0 + 0.075"]
+              ],
+              "radius": 0.016,
+              "segments": 8,
+              "capStart": true,
+              "capEnd": true,
+              "style": { "finish": "timber", "tint": "$timber" }
+            },
+            {
+              "op": "lathe",
+              "origin": ["wp.x0 - 0.28", "wp.y1 + 0.12", "az0 + 0.075"],
+              "axis": "x",
+              "profile": [
+                [0, 0.018],
+                [-0.022, 0.030],
+                [-0.044, 0.018],
+                [-0.052, 0]
+              ],
+              "segments": 8,
+              "capStart": true,
+              "capEnd": false,
+              "style": { "finish": "timber", "tint": "$timberDark" }
+            },
+            {
+              "op": "lathe",
+              "origin": ["wp.x1 + 0.28", "wp.y1 + 0.12", "az0 + 0.075"],
+              "axis": "x",
+              "profile": [
+                [0, 0.018],
+                [0.022, 0.030],
+                [0.044, 0.018],
+                [0.052, 0]
+              ],
+              "segments": 8,
+              "capStart": true,
+              "capEnd": false,
+              "style": { "finish": "timber", "tint": "$timberDark" }
+            },
+            {
+              "op": "box",
+              "bounds": ["wp.x0 - 0.20", "wp.y1 + 0.105", "az0", "wp.x0 - 0.16", "wp.y1 + 0.135", "az0 + 0.075"],
+              "style": { "finish": "timber", "tint": "$timberDark" }
+            },
+            {
+              "op": "box",
+              "bounds": ["wp.x1 + 0.16", "wp.y1 + 0.105", "az0", "wp.x1 + 0.20", "wp.y1 + 0.135", "az0 + 0.075"],
+              "style": { "finish": "timber", "tint": "$timberDark" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["wp.x0 - 0.24", "wp.y0 - 0.14", "az0 + 0.025", "wp.x0 - 0.07", "wp.y1 + 0.11", "az0 + 0.088"],
+              "bevel": 0.008,
+              "style": { "finish": "fabric", "tint": "$rose" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["wp.x0 - 0.08", "wp.y0 - 0.14", "az0 + 0.032", "wp.x0 - 0.01", "wp.y1 + 0.11", "az0 + 0.095"],
+              "bevel": 0.008,
+              "style": { "finish": "fabric", "tint": "$cream" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["wp.x1 + 0.01", "wp.y0 - 0.14", "az0 + 0.032", "wp.x1 + 0.08", "wp.y1 + 0.11", "az0 + 0.095"],
+              "bevel": 0.008,
+              "style": { "finish": "fabric", "tint": "$cream" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["wp.x1 + 0.07", "wp.y0 - 0.14", "az0 + 0.025", "wp.x1 + 0.24", "wp.y1 + 0.11", "az0 + 0.088"],
+              "bevel": 0.008,
+              "style": { "finish": "fabric", "tint": "$rose" }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "r",
+          "from": 0,
+          "to": 4,
+          "body": [
+            {
+              "op": "box",
+              "bounds": ["-8.5 + r * 0.98", "yApt", "6.26", "-7.52 + r * 0.98", "yApt + 0.016", "8.34"],
+              "style": { "finish": "fabric", "tint": "r % 2 == 0 ? $plum : $dusk" },
+              "name": "living-rug",
+              "contact": "ground",
+              "expectedY": "yApt"
+            }
+          ]
+        },
+        {
+          "op": "box",
+          "bounds": ["wX", "yApt", "9.45", "wX + 0.36", "yApt + 1.84", "9.51"],
+          "style": { "finish": "timber", "tint": "$timberDark" },
+          "name": "bookshelf-stile-s",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "box",
+          "bounds": ["wX", "yApt", "10.62", "wX + 0.36", "yApt + 1.84", "10.68"],
+          "style": { "finish": "timber", "tint": "$timberDark" },
+          "name": "bookshelf-stile-n",
+          "contact": "ground",
+          "expectedY": "yApt"
+        },
+        {
+          "op": "box",
+          "bounds": ["wX", "yApt + 0.06", "9.45", "wX + 0.04", "yApt + 1.84", "10.68"],
+          "style": { "finish": "timber", "tint": "$timber" }
+        },
+        {
+          "op": "repeat",
+          "var": "s",
+          "from": 0,
+          "to": 5,
+          "body": [
+            {
+              "op": "box",
+              "bounds": ["wX + 0.02", "yApt + 0.06 + s * 0.43", "9.50", "wX + 0.36", "yApt + 0.10 + s * 0.43", "10.63"],
+              "style": { "finish": "wood", "tint": "$woodWarm" }
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "var": "bk",
+          "from": 0,
+          "to": 8,
+          "body": [
+            {
+              "op": "beveledBox",
+              "bounds": ["wX + 0.06", "yApt + 0.53", "9.58 + bk * 0.105", "wX + 0.30", "yApt + 0.78 + (bk % 3) * 0.04", "9.66 + bk * 0.105"],
+              "bevel": 0.005,
+              "style": { "finish": "enamel", "tint": "bk % 4 == 0 ? $brickRed : (bk % 4 == 1 ? $cobalt : (bk % 4 == 2 ? $pine : $amber))" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["wX + 0.06", "yApt + 0.96", "9.62 + bk * 0.10", "wX + 0.30", "yApt + 1.22 + (bk % 2) * 0.05", "9.70 + bk * 0.10"],
+              "bevel": 0.005,
+              "style": { "finish": "enamel", "tint": "bk % 3 == 0 ? $plum : (bk % 3 == 1 ? $teal : $gold)" }
+            },
+            {
+              "op": "beveledBox",
+              "bounds": ["wX + 0.06", "yApt + 1.39", "9.60 + bk * 0.10", "wX + 0.30", "yApt + 1.62 + (bk % 2) * 0.04", "9.68 + bk * 0.10"],
+              "bevel": 0.005,
+              "style": { "finish": "enamel", "tint": "bk % 3 == 0 ? $cobalt : (bk % 3 == 1 ? $orange : $chalk)" }
+            }
+          ]
+        },
+        {
+          "op": "prism",
+          "loop": [
+            ["wX + 0.08", "10.44"],
+            ["wX + 0.28", "10.38"],
+            ["wX + 0.31", "10.47"],
+            ["wX + 0.11", "10.53"]
+          ],
+          "y0": "yApt + 0.53",
+          "y1": "yApt + 0.80",
+          "style": { "finish": "enamel", "tint": "$garnet" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX", "yApt + 1.12", "6.20", "wX + 0.07", "yApt + 1.19", "8.40"],
+          "style": { "finish": "timber", "tint": "$timberDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX", "yApt + 2.25", "6.20", "wX + 0.07", "yApt + 2.32", "8.40"],
+          "style": { "finish": "timber", "tint": "$timberDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX", "yApt + 1.19", "6.20", "wX + 0.07", "yApt + 2.25", "6.27"],
+          "style": { "finish": "timber", "tint": "$timberDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX", "yApt + 1.19", "8.33", "wX + 0.07", "yApt + 2.25", "8.40"],
+          "style": { "finish": "timber", "tint": "$timberDark" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX + 0.01", "yApt + 1.19", "6.27", "wX + 0.04", "yApt + 2.25", "8.33"],
+          "style": { "finish": "enamel", "tint": "$cream" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX + 0.035", "yApt + 1.28", "6.38", "wX + 0.052", "yApt + 2.16", "8.22"],
+          "style": { "finish": "enamel", "tint": "$copper" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX + 0.048", "yApt + 1.32", "6.72", "wX + 0.068", "yApt + 1.94", "7.04"],
+          "style": { "finish": "enamel", "tint": "$dusk" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX + 0.048", "yApt + 1.32", "7.14", "wX + 0.068", "yApt + 2.08", "7.48"],
+          "style": { "finish": "enamel", "tint": "$blue" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["wX + 0.054", "yApt + 1.94", "7.88"],
+          "axis": "x",
+          "profile": [
+            [0, 0.16],
+            [0.018, 0.16]
+          ],
+          "segments": 14,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "enamel", "tint": "$butter" }
+        },
+        {
+          "op": "let",
+          "vars": {
+            "clkY": "yApt + 2.24",
+            "clkZ": "10.04"
+          }
+        },
+        {
+          "op": "ring",
+          "origin": ["wX + 0.04", "clkY", "clkZ"],
+          "axis": "x",
+          "rInner": 0.25,
+          "rOuter": 0.30,
+          "depth": 0.055,
+          "segments": 16,
+          "style": { "finish": "brass", "tint": "$wine" }
+        },
+        {
+          "op": "lathe",
+          "origin": ["wX + 0.02", "clkY", "clkZ"],
+          "axis": "x",
+          "profile": [
+            [0, 0.25],
+            [0.032, 0.25]
+          ],
+          "segments": 16,
+          "capStart": true,
+          "capEnd": true,
+          "style": { "finish": "enamel", "tint": "$cream" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX + 0.05", "clkY - 0.01", "clkZ - 0.01", "wX + 0.072", "clkY + 0.16", "clkZ + 0.01"],
+          "style": { "finish": "steel", "tint": "$ink" }
+        },
+        {
+          "op": "box",
+          "bounds": ["wX + 0.05", "clkY - 0.01", "clkZ", "wX + 0.072", "clkY + 0.014", "clkZ + 0.19"],
+          "style": { "finish": "steel", "tint": "$ink" }
+        },
+        {
+          "op": "use",
+          "prefab": "pendant-lamp",
+          "with": {
+            "cx": "-6.40",
+            "ceilingY": "topApt",
+            "cz": "7.45",
+            "drop": 0.54,
+            "shadeTint": "$gold"
+          }
+        }
+      ]
+    }
+  ]
+}

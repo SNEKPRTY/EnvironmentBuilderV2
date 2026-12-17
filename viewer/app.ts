@@ -1,345 +1,493 @@
-import { damageEffects } from './damage.ts'
-import { weather } from '../src/weather.ts'
-import { advanceInspector, eyeHeight, walkActor } from './walk.ts'
-import { loadScene } from '@automataframework/splat'
-import { render3d, type Draw3d } from '@automataframework/splat/browser'
-import { palette } from './palette.ts'
-import { World, solvePose, skinCloud, type Rig, type Cloud, type Vec3, type WorldBlock } from '@portable-scene/player'
+import {
+  initSceneViewer,
+  type StagedCastStudioActor,
+  type StudioActorRenderInput,
+  type StudioPipelineHook,
+  type ViewerRuntimeConfig,
+} from './shared.ts'
+import { snekprtyMaterials } from '../src/private/textures/materials.ts'
+import { buildSnekprtyGlAtlas } from '../src/private/textures/gl-atlas.ts'
+import { duelPalette } from '../src/private/duel-palette.ts'
+import { shadeStudioActor } from '../src/private/cast-stage.ts'
+import { automataMaterials } from '../src/automata/materials.ts'
+import { resurrect64 } from '../src/automata/palette.ts'
+import { sampleActorPointLight, type ScenePointLight } from '../src/render/scene-lights.ts'
+import type { SectorOcclusionIndex } from '../src/render/sector-occlusion.ts'
+import { defaultInspectorState, setupInspector } from './inspector.ts'
+import { setupFeedback } from './feedback.ts'
+import type { Draw3d, View3d } from '@automataframework/splat/browser'
+import { skinCloud, type Cloud, type Pose } from '@portable-scene/player'
+import {
+  applySceneLighting,
+  castRim,
+  computePatchNormals,
+  createStudioGlCastBridge,
+  decodeCardsBundle,
+  decodeWardrobeBundle,
+  drawActorShadow,
+  drawHairCards,
+  finishStudioFrame,
+  lightingFromScene,
+  renderWardrobeTriangles,
+  shadeCastBody,
+  studioInk,
+  transformCardMesh,
+  type HairCards,
+  type LitView,
+  type StudioBloomMode,
+  type StudioGradeWeather,
+  type WardrobeBundle,
+} from '../packages/studio-render/src/index.ts'
 
-declare const REFERENCE: {manifest:unknown,rig:Rig} | null
-declare const PACKAGE_HASH: string
 declare const WORLD_HASH: string
+declare const MANIFEST_HASH: string
+declare const SURFACES_HASH: string
+declare const ANATOMY_HASH: string
+declare const LIGHTING_HASH: string
+declare const REFERENCE: ViewerRuntimeConfig['reference']
+declare const STUDIO_CAST: ViewerRuntimeConfig['cast']
 
-interface Camera { label:string, id:string, eye:Vec3, target:Vec3, fov:number }
-const cameras: Camera[] = [
-  {label:'Street',id:'street',eye:[-7.5,1.8,-6],target:[-1.8,2.35,4],fov:0.88},
-  {label:'Grocery',id:'grocery',eye:[-3,1.8,4.9],target:[-5.1,1.33,9.24],fov:1.2},
-  {label:'Laundry',id:'laundry',eye:[5.5,1.55,5.3],target:[6.2,1.03,10.5],fov:0.99},
-  {label:'Apartment',id:'apartment',eye:[-1.2,4.85,10],target:[-5.5,4.1,7.7],fov:1.05},
-  {label:'Rail',id:'rail',eye:[11,9.8,1],target:[-3,6.1,-4.5],fov:0.96},
-  {label:'Passage',id:'passage',eye:[12,1.75,0.4],target:[13.5,1.32,4],fov:1.07},
-  {label:'Aerial',id:'courtyard',eye:[-9,22,-8],target:[5,1,9],fov:0.95},
-  {label:'Walk',id:'sidewalk',eye:[-3.4,eyeHeight,0.7],target:[-3.4,1.52,4],fov:1.1},
-]
-const canopy: Camera = {label:'Market frontage',id:'sidewalk',eye:[-5.5,1.7,-2],target:[-6,1.85,4],fov:0.86}
+const RELOAD_STATE_KEY = 'envbuilder.reload.state'
 
-function el<T extends HTMLElement = HTMLElement>(id:string) {
-  return document.getElementById(id) as T
-}
-const view = el<HTMLCanvasElement>('view')
-const ctx = view.getContext('2d',{alpha:false})!
-const label = (id:string) => id[0].toUpperCase()+id.slice(1).replaceAll('-',' ')
-const format = (n:number) => n.toLocaleString('en-US')
-const status = el('status')
-const light = el<HTMLSelectElement>('light')
-const damage = el<HTMLButtonElement>('damage')
-const svg = document.querySelector<SVGSVGElement>('#map')!
-const xy = ([x,z]:number[]) => [42-x,36-z]
-const projection = (p:Vec3) => xy([p[0],p[2]])
-
-function shape(name:string, values:Record<string,string|number>) {
-  const node = document.createElementNS(svg.namespaceURI,name)
-  for (const [key,value] of Object.entries(values)) node.setAttribute(key,String(value))
-  svg.append(node)
-  return node
+interface StudioActorRuntime {
+  id: string
+  base: 'studio-m' | 'studio-f'
+  headJointIndex: number
+  wardrobe: WardrobeBundle
+  posedWardrobeCloud: Cloud
+  cards: HairCards
+  posedCards: HairCards
+  lashes?: HairCards
+  posedLashes?: HairCards
 }
 
-async function read(file:string) {
-  const response = await fetch('./scene/'+file)
-  if (!response.ok) throw new Error('Missing scene resource '+file)
-  return new Uint8Array(await response.arrayBuffer())
+async function fetchVerifiedBytes(file: string, expectedSha256: string): Promise<Uint8Array<ArrayBuffer>> {
+  const response = await fetch('scene/' + file)
+  if (!response.ok) throw new Error('Missing studio resource ' + file)
+  const bytes = new Uint8Array(await response.arrayBuffer())
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  const hex = Array.from(digest, n => n.toString(16).padStart(2, '0')).join('')
+  if (hex !== expectedSha256) throw new Error('Studio resource hash mismatch for ' + file)
+  return bytes
 }
 
-async function start() {
-  const raw = await read('world.json')
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',raw))
-  if (Array.from(digest,n=>n.toString(16).padStart(2,'0')).join('')!==WORLD_HASH) throw new Error('World hash mismatch')
-  const block: WorldBlock = JSON.parse(new TextDecoder().decode(raw))
-  const scene = await loadScene(await read('manifest.json'),read)
-  if (scene.packageHash!==PACKAGE_HASH) throw new Error('Package hash mismatch')
-  const actor = el<HTMLInputElement>('actor')
-  const reference = REFERENCE && await loadScene(REFERENCE.manifest,read)
-  const model = reference?.clouds.get('scale')
-  let posed: Cloud | undefined
-  if (model && REFERENCE) {
-    el('actor-control').hidden=false
-    el('actor-size').textContent=REFERENCE.rig.height.toFixed(2)+' m'
+function allocPosedCloud(cloud: Cloud): Cloud {
+  return {
+    ...cloud,
+    positions: new Float32Array(cloud.positions.length),
+    normals: new Float32Array(cloud.normals.length),
   }
-  const {instances,resources} = scene.manifest
-  const total = resources.reduce((n,r)=>n+r.count,0)
-  el('totals').textContent = block.sectors.length+' sectors  ·  '+format(total)+' splats'
-  el('revision').textContent = 'Block '+block.revision.slice(0,8)+'  ·  '+instances.length+' assemblies  ·  Resurrect 64'
-  let world = new World(block)
-  let camera = cameras[0], home = camera
-  let upper = false, paused = false, opened = false, proof = -1, dirty = true
-  let dragging: [number,number] | null = null
-  let marker: Element
-  const sector = () => block.sectors.find(s=>s.id===camera.id)!
-  const select = (id:string) => {
-    const s = block.sectors.find(s=>s.id===id)!
-    const x = s.loop.reduce((sum,p)=>sum+p[0],0)/s.loop.length
-    const z = s.loop.reduce((sum,p)=>sum+p[1],0)/s.loop.length
-    choose(cameras.find(c=>c.id===id) ?? { label:label(id),id,eye:[x-4,s.floor+4,z-5],target:[x,s.floor+1,z],fov:1 })
+}
+
+function allocPosedCards(rest: HairCards): HairCards {
+  return {
+    positions: new Float32Array(rest.positions.length),
+    normals: new Float32Array(rest.normals.length),
+    indices: rest.indices,
+    uv: rest.uv,
+    texture: rest.texture,
   }
-  function map() {
-    svg.replaceChildren()
-    el('level').textContent = upper ? 'Upper ↕' : 'Ground ↕'
-    for (const s of block.sectors) {
-      if (!upper && ['apartment','rail','landing'].includes(s.id)) continue
-      if (upper && ['street','grocery','laundry'].includes(s.id)) continue
-      const polygon = shape('polygon',{points:s.loop.map(p=>xy(p).join(',')).join(' '),
-        'data-kind':s.kind, 'data-selected':String(camera.id===s.id), 'aria-label':label(s.id)})
-      polygon.addEventListener('click',()=>select(s.id))
-      if (['grocery','laundry','apartment','courtyard','rail','rear','street','shops','backshops'].includes(s.id)) {
-        const pts = s.loop.map(xy)
-        const [x,y] = [0,1].map(k=>pts.reduce((sum,p)=>sum+p[k],0)/pts.length)
-        shape('text',{x,y:y+0.6}).textContent = s.id==='backshops'?'Shops':label(s.id)
+}
+
+async function loadStudioCastRuntimes(
+  actors: readonly StagedCastStudioActor[],
+): Promise<Map<string, StudioActorRuntime>> {
+  const entries = await Promise.all(
+    actors.map(async spec => {
+      if (!Number.isInteger(spec.headJointIndex) || spec.headJointIndex < 0) {
+        throw new Error('Invalid studio headJointIndex for ' + spec.id)
       }
-    }
-    for (const p of block.portals) {
-      if (p.kind==='open'||p.kind==='step'||p.kind==='window'||(p.bottom>3)!==upper) continue
-      const [x1,y1] = xy(p.a), [x2,y2] = xy(p.b)
-      const blocked = p.kind==='partition' && world.transform('partition')
-      shape('line',{x1,x2,y1,y2,stroke:blocked?'#e67b63':'#79d9c3','stroke-width':0.8})
-    }
-    marker = shape('path',{d:'M0 -1.6 1.05 1.2 0 .75 -1.05 1.2 Z',fill:'#fff',stroke:'#152536','stroke-width':0.22})
-    const s = sector()
-    const names = new Set(instances.filter(i=>i.region===s.region).map(i=>i.resource))
-    const rows = resources.filter(r=>names.has(r.id))
-    el('sector-name').textContent = label(s.id)
-    el('state').textContent = s.walkable?'Walkable':'Scenery'
-    el('floor').textContent = s.floor.toFixed(2)+' m'
-    el('material').textContent = s.material
-    el('samples').textContent = format(rows.reduce((n,r)=>n+r.count,0))
-    el('memory').textContent = format(Math.round(rows.reduce((n,r)=>n+r.bytes,0)/1024))+' KiB'
-    el('groups').textContent = String(rows.length)
-    const links = block.portals.filter(p=>p.from===s.id || p.to===s.id)
-    el('links').textContent = String(links.length)
-    const adjacent = new Set(links.filter(p=>p.kind!=='window').map(p=>label(p.from===s.id?p.to:p.from)))
-    el('connections').textContent = adjacent.size ? 'Links to '+[...adjacent].join(', ') : 'No walking links'
-    el('route').textContent = world.route('sidewalk','passage').map(label).join('  →  ')
+      const lashesFile = spec.lashesFile
+      const lashesSha256 = spec.lashesSha256
+      if (lashesFile && !lashesSha256) {
+        throw new Error('Missing lashes hash for ' + spec.id)
+      }
+      const [wardrobeBytes, cardsBytes, lashesBytes] = await Promise.all([
+        fetchVerifiedBytes(spec.wardrobeFile, spec.wardrobeSha256),
+        fetchVerifiedBytes(spec.cardsFile, spec.cardsSha256),
+        lashesFile && lashesSha256
+          ? fetchVerifiedBytes(lashesFile, lashesSha256)
+          : Promise.resolve(undefined),
+      ])
+      const wardrobe = decodeWardrobeBundle(wardrobeBytes)
+      const cards = decodeCardsBundle(cardsBytes)
+      const lashes = lashesBytes ? decodeCardsBundle(lashesBytes) : undefined
+      const runtime: StudioActorRuntime = {
+        id: spec.id,
+        base: spec.base,
+        headJointIndex: spec.headJointIndex,
+        wardrobe,
+        posedWardrobeCloud: allocPosedCloud(wardrobe.cloud),
+        cards,
+        posedCards: allocPosedCards(cards),
+        lashes,
+        posedLashes: lashes ? allocPosedCards(lashes) : undefined,
+      }
+      return [spec.id, runtime] as const
+    }),
+  )
+  return new Map(entries)
+}
+
+function cameraDepth(view: View3d, pose: Pose): number {
+  const pt = pose.joints.head ?? pose.joints.pelvis
+  if (!pt) return 0
+  const dx = view.target[0]! - view.eye[0]!
+  const dy = view.target[1]! - view.eye[1]!
+  const dz = view.target[2]! - view.eye[2]!
+  return (pt[0] - view.eye[0]!) * dx + (pt[1] - view.eye[1]!) * dy + (pt[2] - view.eye[2]!) * dz
+}
+
+interface ActorLocalLight {
+  r: number
+  g: number
+  b: number
+  strength: number
+}
+
+/**
+ * Apply subtle local scene-lamp tinting in Night/Dusk only so Cast skin ramps,
+ * shadow depth, and calibrated FigureBuilderV2 silhouettes remain intact across all weather modes.
+ */
+function applyActorLocalLights(
+  data: Uint8ClampedArray,
+  owner: Int32Array,
+  actorLights: ReadonlyMap<number, ActorLocalLight>,
+  weatherName: string,
+): void {
+  if ((weatherName !== 'Night' && weatherName !== 'Dusk') || actorLights.size === 0) return
+  const weatherBoost = weatherName === 'Night' ? 0.22 : 0.14
+
+  for (let i = 0; i < owner.length; i++) {
+    const o = owner[i]!
+    if (o < 1000 || o >= 2000) continue
+    const light = actorLights.get(o)
+    if (!light) continue
+    const p = i * 4
+    let r = data[p]!
+    let g = data[p + 1]!
+    let b = data[p + 2]!
+
+    if (r === 0x17 && g === 0x16 && b === 0x27) continue
+    const origLum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+    if (origLum <= 0.04) continue
+
+    const lumMask = Math.min(1, (origLum - 0.04) / 0.24)
+    const k = Math.min(0.16, light.strength * weatherBoost) * lumMask
+    const lr = light.r / 255
+    const lg = light.g / 255
+    const lb = light.b / 255
+    const shadowRoll = origLum < 0.35 ? 1 - origLum / 0.35 : 0
+    r = Math.min(255, Math.round(r * (1 + k * 0.45 * lr) + 12 * k * lr * shadowRoll))
+    g = Math.min(255, Math.round(g * (1 + k * 0.45 * lg) + 12 * k * lg * shadowRoll))
+    b = Math.min(255, Math.round(b * (1 + k * 0.45 * lb) + 12 * k * lb * shadowRoll))
+
+    data[p] = r
+    data[p + 1] = g
+    data[p + 2] = b
   }
-  function choose(next:Camera) {
-    home = next
-    camera = structuredClone(next)
-    upper = ['apartment','landing','rail'].includes(next.id)
-    el('view-name').textContent = next.label
-    el('hint').textContent = next.label==='Walk' ? 'WASD to step · Drag to look' : 'Drag to orbit · Scroll to zoom'
-    if (next.label==='Walk') view.focus({preventScroll:true})
-    for (const button of el('cameras').querySelectorAll('button')) {
-      button.setAttribute('aria-pressed',String(button.textContent===next.label))
+}
+
+function createStudioPipelineHook(runtimes: ReadonlyMap<string, StudioActorRuntime>): StudioPipelineHook {
+  let cachedView: View3d | undefined
+  let cachedWeather = ''
+  let cachedKey: number | undefined
+  let cachedFill: number | undefined
+  let cachedLitView: LitView | undefined
+
+  function getLitView(
+    view: View3d,
+    weatherName: string,
+    overrides?: { key?: number; fill?: number },
+  ): LitView {
+    if (
+      cachedLitView &&
+      cachedView === view &&
+      cachedWeather === weatherName &&
+      cachedKey === overrides?.key &&
+      cachedFill === overrides?.fill
+    ) {
+      return cachedLitView
     }
-    map()
-    dirty = true
-  }
-  for (const preset of cameras) {
-    const button = document.createElement('button')
-    button.textContent = preset.label
-    button.onclick = ()=>choose(preset)
-    el('cameras').append(button)
+    const litView: LitView = {
+      ...view,
+      light: [...(view.light ?? [-0.48, 0.68, 0.56])],
+    }
+    const hasOverrides = overrides?.key !== undefined || overrides?.fill !== undefined
+    if (weatherName === 'Dusk' || weatherName === 'Night' || hasOverrides) {
+      applySceneLighting(litView, lightingFromScene(weatherName, litView.light!, overrides))
+    }
+    cachedView = view
+    cachedWeather = weatherName
+    cachedKey = overrides?.key
+    cachedFill = overrides?.fill
+    cachedLitView = litView
+    return litView
   }
 
-  function orbit(yaw:number,pitch:number) {
-    const walk = camera.label==='Walk'
-    const eye = walk ? camera.target : camera.eye
-    const target = walk ? camera.eye : camera.target
-    const [x,y,z] = eye.map((n,k)=>n-target[k])
-    const r = Math.hypot(x,y,z)
-    const tilt = Math.max(-0.8,Math.min(1.54,Math.asin(y/r)+pitch))
-    const turn = Math.atan2(x,z)+yaw
-    eye[0] = target[0]+r*Math.cos(tilt)*Math.sin(turn)
-    eye[1] = target[1]+r*Math.sin(tilt)
-    eye[2] = target[2]+r*Math.cos(tilt)*Math.cos(turn)
-    dirty = true
+  return {
+    prepareBodyDraw(
+      actor: StudioActorRenderInput,
+      view: View3d,
+      weatherName: string,
+      overrides?: {
+        key?: number
+        fill?: number
+        sceneLights?: readonly ScenePointLight[]
+        occlusion?: SectorOcclusionIndex
+      },
+    ): Draw3d {
+      const litView = getLitView(view, weatherName, overrides)
+      const colors = shadeCastBody(
+        actor.posedCloud,
+        litView,
+        { end: actor.baseCloud.radii.length, sourceColors: actor.baseCloud.colors },
+        actor.pose,
+      )
+      return { ...actor.posedCloud, scale: 1.31, colors, unlit: true }
+    },
+
+    renderWardrobe(
+      actor: StudioActorRenderInput,
+      view: View3d,
+      weatherName: string,
+      frame: { data: Uint8ClampedArray; depth: Float32Array; owner: Int32Array },
+      overrides?: {
+        key?: number
+        fill?: number
+        sceneLights?: readonly ScenePointLight[]
+        occlusion?: SectorOcclusionIndex
+      },
+    ): void {
+      const runtime = runtimes.get(actor.id)
+      if (!runtime) return
+      const litView = getLitView(view, weatherName, overrides)
+      const posedCloth = skinCloud(runtime.wardrobe.cloud, actor.pose, runtime.posedWardrobeCloud)
+      computePatchNormals(runtime.wardrobe.patches, posedCloth)
+      renderWardrobeTriangles(litView, runtime.wardrobe.patches, posedCloth, frame, actor.ownerId, false)
+      renderWardrobeTriangles(litView, runtime.wardrobe.patches, posedCloth, frame, actor.ownerId, true)
+    },
+
+    finishAndCards(
+      actors: readonly StudioActorRenderInput[],
+      view: View3d,
+      weatherName: string,
+      frame: { data: Uint8ClampedArray; depth: Float32Array; owner: Int32Array },
+      options: {
+        outline: boolean
+        key?: number
+        fill?: number
+        sceneLights?: readonly ScenePointLight[]
+        bloomMode?: StudioBloomMode
+        occlusion?: SectorOcclusionIndex
+        closeUp?: boolean
+      },
+    ): void {
+      const litView = getLitView(view, weatherName, { key: options.key, fill: options.fill })
+      const shadowDarkness = weatherName === 'Night' ? 0.22 : 0.36
+      for (const actor of actors) {
+        drawActorShadow(view, actor.pose, actor.groundY, actor.height, frame, { darkness: shadowDarkness })
+      }
+      const useLocalLights =
+        Boolean(options.sceneLights?.length) &&
+        (weatherName === 'Dusk' || weatherName === 'Night')
+      const actorLights = new Map<number, ActorLocalLight>()
+      const actorRims = new Map(
+        actors.map(actor => {
+          const runtime = runtimes.get(actor.id)
+          const rim = litView.lamps
+            ? litView.lamps.contour
+            : castRim({ base: runtime?.base ?? 'studio-m' })
+          if (useLocalLights && options.sceneLights) {
+            const anchor = actor.pose.joints.pelvis ?? actor.pose.joints.head
+            if (anchor) {
+              const pt = sampleActorPointLight(
+                options.sceneLights,
+                [anchor[0], actor.groundY, anchor[2]],
+                options.occlusion,
+              )
+              if (pt.strength > 0) {
+                actorLights.set(actor.ownerId, pt)
+              }
+            }
+          }
+          return [actor.ownerId, rim] as const
+        }),
+      )
+      applyActorLocalLights(frame.data, frame.owner, actorLights, weatherName)
+      finishStudioFrame(frame.data, frame.owner, frame.depth, view.width, view.height, {
+        outline: options.outline,
+        actorRims,
+        weather: weatherName as StudioGradeWeather,
+        bloomMode: options.bloomMode ?? 'duel',
+        sharpness: 0.24,
+        grade: true,
+      })
+
+      const orderedActors = [...actors].sort((a, b) => cameraDepth(view, b.pose) - cameraDepth(view, a.pose))
+      for (const actor of orderedActors) {
+        const runtime = runtimes.get(actor.id)
+        if (!runtime) continue
+        const rim = actorRims.get(actor.ownerId)!
+        const cardView: LitView & { rim?: number } = {
+          ...litView,
+          outline: options.outline ? rim.outline : undefined,
+          rim: studioInk(rim.hair),
+        }
+        const posedCards = transformCardMesh(
+          runtime.cards,
+          actor.pose.palette,
+          runtime.headJointIndex,
+          runtime.posedCards,
+        )
+        drawHairCards(posedCards, cardView, frame, actor.ownerId, studioInk, 'hair')
+        if (runtime.lashes && runtime.posedLashes) {
+          const posedLashes = transformCardMesh(
+            runtime.lashes,
+            actor.pose.palette,
+            runtime.headJointIndex,
+            runtime.posedLashes,
+          )
+          drawHairCards(posedLashes, cardView, frame, actor.ownerId, studioInk, 'eye')
+        }
+      }
+    },
   }
-  function move(key:string) {
-    const {eye,target} = camera
-    const forward = key==='w'?1:key==='s'?-1:0
-    const right = key==='d'?1:key==='a'?-1:0
-    const angle = Math.atan2(target[0]-eye[0],target[2]-eye[2])
-    const dx = (Math.sin(angle)*forward-Math.cos(angle)*right)*0.16
-    const dz = (Math.cos(angle)*forward+Math.sin(angle)*right)*0.16
-    const [x,y,z] = eye
-    const visitor = walkActor(eye)
-    const ground = world.query([x+dx,visitor.position[1]+0.22,z+dz])
-    if (ground.status!=='hit' || Math.abs(ground.height-visitor.position[1])>0.221) return
-    const end: Vec3 = [x+dx,ground.height,z+dz]
-    if (world.sweep(visitor.position,end,visitor.radius,visitor.height).status!=='clear') return
-    const prior = camera.id
-    if (block.sectors.some(s=>s.id===ground.surface)) camera.id = ground.surface
-    const dy = ground.height+eyeHeight-y
-    for (const v of [eye,target]) { v[0]+=dx; v[1]+=dy; v[2]+=dz }
-    if (prior!==camera.id) { upper = ground.height>=3.2; map() }
-    dirty = true
+}
+
+function validateStudioFrame(state: unknown) {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) {
+    throw Error('Invalid frame metadata.')
   }
-  view.onpointerdown = e=>{view.setPointerCapture(e.pointerId); dragging=[e.clientX,e.clientY]}
-  view.onpointermove = e=>{
-    if (!dragging) return
-    orbit((dragging[0]-e.clientX)*0.006,(e.clientY-dragging[1])*0.005)
-    dragging=[e.clientX,e.clientY]
+  const profile = (state as { profile?: unknown }).profile
+  if (profile !== 'snekprty' && profile !== 'automata') {
+    throw Error('Unsupported profile in frame metadata.')
   }
-  view.onlostpointercapture = ()=>{dragging=null}
-  view.onwheel = e=>{
-    e.preventDefault()
-    camera.fov = Math.max(0.33,Math.min(1.5,camera.fov+e.deltaY*0.001))
-    dirty=true
+}
+
+async function main() {
+  let savedReload: unknown = null
+  try {
+    const raw = sessionStorage.getItem(RELOAD_STATE_KEY)
+    if (raw) {
+      savedReload = JSON.parse(raw)
+      sessionStorage.removeItem(RELOAD_STATE_KEY)
+    }
+  } catch {}
+
+  let inspector: ReturnType<typeof setupInspector> | undefined
+
+  const studioActors = STUDIO_CAST?.studio?.actors
+  const studioRuntimes = studioActors?.length ? await loadStudioCastRuntimes(studioActors) : undefined
+  const studioHook = studioRuntimes ? createStudioPipelineHook(studioRuntimes) : undefined
+  const glCastBridge = createStudioGlCastBridge(studioRuntimes ?? new Map())
+  const snekprtyGpuAtlas = buildSnekprtyGlAtlas()
+
+  const controller = await initSceneViewer({
+    defaultProfile: 'snekprty',
+    profiles: {
+      snekprty: {
+        materials: snekprtyMaterials,
+        palette: duelPalette,
+        gpuAtlas: snekprtyGpuAtlas,
+        shadeActor: shadeStudioActor,
+        useStudioHook: true,
+      },
+      automata: { materials: automataMaterials, palette: resurrect64 },
+    },
+    hashes: {
+      world: WORLD_HASH,
+      manifest: MANIFEST_HASH,
+      surfaces: SURFACES_HASH,
+      lighting: LIGHTING_HASH,
+    },
+    anatomyHash: ANATOMY_HASH,
+    reference: REFERENCE,
+    cast: STUDIO_CAST,
+    studioHook,
+    glCastBridge,
+    initialState: defaultInspectorState(),
+    onStateChange: next => {
+      inspector?.set(next)
+    },
+  })
+
+  const inspectorRoot = document.getElementById('inspector')
+  const pinBtn = document.getElementById('pin-btn') as HTMLButtonElement | null
+
+  if (inspectorRoot) {
+    inspector = setupInspector(
+      inspectorRoot,
+      controller.getSettings(),
+      next => controller.applySettings(next),
+      {
+        hasCast: Boolean(STUDIO_CAST),
+        hasWasher: controller.hasWasher,
+        hasTour: controller.hasTour,
+        onStepTick: () => controller.stepTick(),
+        onWasherCycle: () => controller.triggerWashCycle(),
+        onPinFeedback: () => {
+          ;(document.getElementById('pin-btn') as HTMLButtonElement | null)?.click()
+        },
+      },
+    )
   }
-  view.onkeydown = e=>{
-    if (camera.label==='Walk' && /^[wasd]$/i.test(e.key)) {
-      e.preventDefault()
-      move(e.key.toLowerCase())
+
+  if (pinBtn) {
+    setupFeedback(
+      pinBtn,
+      controller.canvas,
+      controller.captureState,
+      state => {
+        controller.restoreState(state)
+      },
+      validateStudioFrame,
+    )
+  }
+
+  if (savedReload) {
+    try {
+      controller.restoreState(savedReload)
+      inspector?.set(controller.getSettings())
+      if ((savedReload as { paused?: unknown })?.paused === false) {
+        controller.pause(false)
+      }
+    } catch {}
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.repeat || e.isComposing || e.altKey || e.metaKey || e.ctrlKey) return
+    const active = document.activeElement
+    if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement) {
       return
     }
-    if (!e.key.startsWith('Arrow')) return
-    e.preventDefault()
-    orbit(e.key==='ArrowLeft'?0.08:e.key==='ArrowRight'?-0.08:0,e.key==='ArrowUp'?0.07:e.key==='ArrowDown'?-0.07:0)
-  }
-  function pause(value:boolean) {
-    paused=value
-    status.textContent = value?'Paused':'Live preview'
-    el('pause').textContent = value?'Play':'Pause'
-  }
-  el('pause').onclick = ()=>pause(!paused)
-  el('reframe').onclick = ()=>choose(home)
-  el('level').onclick = ()=>{upper=!upper; map();dirty=true}
-  actor.onchange = ()=>{dirty=true}
-  light.onchange = ()=>{dirty=true}
-  const doors = el('doors')
-  doors.onclick = ()=>{
-    opened=!opened
-    for (const part of ['door-grocery','door-laundry']) {
-      world.apply({id:'door-'+world.revision,part,seed:0,kind:opened?'open':'close'})
-    }
-    doors.textContent = opened?'Close doors':'Open doors'
-    pause(false)
-  }
-  const restore = el<HTMLButtonElement>('restore')
-  let completed: {state:ReturnType<World['snapshot']>, opened:boolean} | undefined
-  restore.onclick = ()=>{
-    if (!completed || proof>=0) return
-    world=new World(block)
-    world.restore(completed.state)
-    opened=completed.opened
-    doors.textContent=opened?'Close doors':'Open doors'
-    damage.textContent='Replay damage test'
-    choose({...canopy,label:'Fallen canopy',eye:[-5.8,1.32,-.4],target:[-6,.2,2.8],fov:.8})
-    pause(true)
-    el('report').textContent='Damage restored · Canopy marked · Direct passage open'
-  }
-  const reset = ()=>{
-    world=new World(block)
-    world.apply({id:'wash',part:'washer',seed:3})
-    opened=false
-    doors.textContent='Open doors'
-    damage.disabled=false
-    damage.textContent='Run damage test'
-    restore.hidden=!completed
-    proof=-1
-    el('report').textContent = 'Intact block'
-    choose(cameras[0])
-    pause(false)
-  }
-  el('reset').onclick = reset
-  damage.onclick = ()=>{
-    reset()
-    choose(canopy)
-    world.apply({id:'ink',part:'canopy',kind:'mark',local:[2,.08,.05],seed:35})
-    el('report').textContent='Market canopy marked'
-    restore.hidden=true
-    damage.disabled=true
-    damage.textContent='Testing…'
-    proof=0
-  }
+    if (active instanceof HTMLElement && active.isContentEditable) return
+    if (document.querySelector('dialog[open]')) return
 
-  function advance(ticks:number) {
-    for (let i=0; i<ticks; i++) {
-      if (proof>=0) {
-        proof++
-        if (proof===36) {
-          world.apply({id:'crack',part:'panel',seed:5})
-          el('report').textContent = 'Storefront panel released'
-        } else if (proof===96) {
-          world.apply({id:'drop',part:'support',seed:19})
-          el('report').textContent = 'Support lost · Canopy descending'
-        } else if (proof===190) {
-          choose(cameras[5])
-          el('report').textContent = 'Canopy settled · Partition intact'
-        } else if (proof===245) {
-          world.apply({id:'access',part:'partition',seed:23})
-          el('report').textContent = 'Direct passage open'
-          map()
-        }
-      }
-      advanceInspector(world,camera.label==='Walk' ? camera.eye : undefined)
-      if (proof===330) {
-        damage.disabled=false
-        damage.textContent='Replay damage test'
-        proof=-1
-        completed={state:world.snapshot(),opened}
-        restore.hidden=false
-      }
+    if (e.key === 'p' || e.key === 'P') {
+      e.preventDefault()
+      controller.pause(!controller.isPaused())
+    } else if (e.key === '.') {
+      e.preventDefault()
+      controller.stepTick()
+    } else if (e.key === 'n' || e.key === 'N') {
+      if (!pinBtn || pinBtn.disabled) return
+      e.preventDefault()
+      pinBtn.click()
     }
-  }
-  function render() {
-    const {eye,target,fov} = camera
-    const [u,v] = projection(eye), [tx,ty] = projection(target)
-    marker.setAttribute('transform','translate('+u+' '+v+') rotate('+Math.atan2(tx-u,v-ty)*180/Math.PI+')')
-    const groups: Draw3d[] = []
-    const sky = weather(block,world,light.value)
-    const floor = model && actor.checked ? world.query([-.45,.5,1.35]) : undefined
-    const origin = floor?.status==='hit' && floor.surface==='sidewalk' ? floor.point : undefined
-    for (const instance of instances) {
-      const transform = world.transform(instance.id)
-      if (!transform) continue
-      if (instance.id==='train') transform[12] = sky.trainX
-      const cloud = scene.clouds.get(instance.resource)!
-      const lit = sky.shade(instance.id,{...cloud,transform})
-      if (origin && instance.id==='floor-sidewalk') {
-        // Darken the receiving splats in this frame. A second layer at the
-        // same height would disappear behind the paving's larger spheres.
-        const colors = lit.colors.slice()
-        for (let i=0;i<lit.radii.length;i++) {
-          const x=(lit.positions[3*i]-origin[0])/.52, z=(lit.positions[3*i+2]-origin[2])/.34
-          const d=x*x+z*z
-          if (d<1) for (let k=0;k<3;k++) colors[4*i+k]*=.38+.62*d
-        }
-        groups.push({...lit,colors})
-      } else groups.push(lit)
-    }
-    if (model && REFERENCE && origin) {
-      const time=world.tick/60
-      const pose=solvePose(REFERENCE.rig,{position:origin,ground:world.ground(.5),
-        yaw:-2.5,time,idle:1,breath:Math.sin(time*1.7),shift:.12*Math.sin(time),
-        lookAt:[-5+1.6*Math.sin(time*.72),1.56,-5],face:{blink:Math.max(0,1-Math.abs(time%4-2)*9)}})
-      posed=skinCloud(model,pose,posed)
-      groups.push(posed)
-    }
-    groups.push(...sky.effects)
-    groups.push(...damageEffects(block,world))
-    const result = render3d({eye,target,fov,width:view.width,height:view.height,palette,
-      ...sky.view},groups)
-    ctx.putImageData(new ImageData(result.data,view.width,view.height),0,0)
-    const seconds = Math.floor(world.tick/60)
-    el('time').textContent = [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
-    dirty=false
-  }
-  reset()
-  let prior=performance.now(), remainder=0
-  function frame(now:number) {
-    if (!paused) {
-      remainder += Math.max(0,Math.min(250,now-prior))*0.06
-      const ticks = Math.floor(remainder)
-      remainder -= ticks
-      advance(ticks)
-    }
-    prior=now
-    if (!paused || dirty) render()
-    requestAnimationFrame(frame)
-  }
-  requestAnimationFrame(frame)
+  })
+
+  window.addEventListener('env:reload', () => {
+    try {
+      sessionStorage.setItem(RELOAD_STATE_KEY, JSON.stringify(controller.captureState()))
+    } catch {}
+  })
 }
-start().catch(error=>{
-  status.textContent='Load failed'
-  el('report').textContent = String(error)
+
+main().catch(error => {
+  const status = document.getElementById('status')
+  const report = document.getElementById('report')
+  if (status) status.textContent = 'Load failed'
+  if (report) report.textContent = String(error)
   console.error(error)
 })

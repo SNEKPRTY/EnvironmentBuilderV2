@@ -1,0 +1,86 @@
+#inspector {
+  background: #141821;
+  border: 1px solid #2b3242;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #edf1f7;
+  font: 12px/1.4 system-ui, sans-serif;
+}
+#inspector h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffcc79;
+}
+#inspector .sec {
+  border-top: 1px solid #242b38;
+  padding-top: 8px;
+}
+#inspector .sec:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+#inspector .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 5px 0;
+}
+#inspector .row > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  color: #c7d1de;
+}
+#inspector select,
+#inspector input[type="range"] {
+  accent-color: #ffcc79;
+}
+#inspector select {
+  background: #0d1017;
+  color: #edf1f7;
+  border: 1px solid #353e50;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font: inherit;
+}
+#inspector input[type="range"] {
+  flex: 1;
+  max-width: 135px;
+}
+#inspector .val {
+  min-width: 38px;
+  text-align: right;
+  font-family: ui-monospace, monospace;
+  color: #ffcc79;
+}
+#inspector .btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+#inspector button {
+  background: #222836;
+  color: #edf1f7;
+  border: 1px solid #364054;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font: 550 12px system-ui;
+  cursor: pointer;
+}
+#inspector button:hover {
+  background: #2d3648;
+}
+#inspector button[aria-pressed="true"] {
+  background: #ffcc79;
+  color: #17191f;
+  border-color: #ffcc79;
+}

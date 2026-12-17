@@ -1,44 +1,99 @@
-import { scaleReference } from './reference.ts'
-import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { build } from 'esbuild'
-import { loadScene } from '@automataframework/splat'
+import { bundleViewer, loadBlockAssets, type ViewerProfile } from './bundle.ts'
 import { trace } from './trace.ts'
 
-const [input, output, pair] = process.argv.slice(2)
-if (!input || !output) throw new Error('Use node viewer/build.ts block-folder new-viewer-folder [neutral-pair]')
-const hash = (bytes: string | Uint8Array) => createHash('sha256').update(bytes).digest('hex')
-const manifest = await readFile(join(input,'manifest.json'))
-const world = await readFile(join(input,'world.json'))
-const data = JSON.parse(world.toString())
-const {revision, ...body} = data
-if (revision!==hash(JSON.stringify(body))) throw new Error('World revision hash mismatch')
-const resources = new Map<string,Buffer>()
-const scene = await loadScene(manifest,async file => {
-  const bytes = await readFile(join(input,file))
-  resources.set(file,bytes)
-  return bytes
-})
-for (const r of data.regions) {
-  if (!scene.manifest.regions.some(v=>v.id===r.id)) throw new Error('Unlisted world region '+r.id)
+const USAGE = 'Use node viewer/build.ts <block-folder> <new-viewer-folder> [neutral-pair] [--profile snekprty|automata] [--cast <review-dir>] [--overwrite]'
+
+function parseProfile(value: string): ViewerProfile {
+  if (value === 'snekprty' || value === 'automata') return value
+  throw new Error(`Invalid --profile "${value}". Expected snekprty or automata.`)
 }
-const reference = pair ? await scaleReference(pair,resources) : null
-const proof = trace(data,scene.packageHash)
-const result = await build({
-  entryPoints:[join(import.meta.dirname,'app.ts')], write:false, bundle:true, minify:true,
-  platform:'browser', format:'esm', target:'es2022', legalComments:'inline',
-  define:{ REFERENCE:JSON.stringify(reference), PACKAGE_HASH:JSON.stringify(scene.packageHash), WORLD_HASH:JSON.stringify(hash(world)) },
+
+function readOptionValue(argv: string[], index: number, flag: string, inline?: string): { value: string; nextIndex: number } {
+  const value = inline ?? argv[index + 1]
+  if (!value || (!inline && value.startsWith('-'))) {
+    throw new Error(`Missing value for ${flag}`)
+  }
+  return { value, nextIndex: inline !== undefined ? index : index + 1 }
+}
+
+function parseArgs(argv: string[]) {
+  const positional: string[] = []
+  let profile: ViewerProfile = 'automata'
+  let castDir: string | undefined
+  let overwrite = false
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]!
+    if (arg === '--overwrite') {
+      overwrite = true
+    } else if (arg === '--profile' || arg.startsWith('--profile=')) {
+      const inline = arg.startsWith('--profile=') ? arg.slice('--profile='.length) : undefined
+      const parsed = readOptionValue(argv, i, '--profile', inline)
+      profile = parseProfile(parsed.value)
+      i = parsed.nextIndex
+    } else if (arg === '--cast' || arg.startsWith('--cast=')) {
+      const inline = arg.startsWith('--cast=') ? arg.slice('--cast='.length) : undefined
+      const parsed = readOptionValue(argv, i, '--cast', inline)
+      castDir = parsed.value
+      i = parsed.nextIndex
+    } else if (arg.startsWith('-')) {
+      throw new Error(`Unknown option: ${arg}`)
+    } else {
+      positional.push(arg)
+    }
+  }
+
+  const [input, output, pair, ...extra] = positional
+  if (!input || !output || extra.length > 0) {
+    throw new Error(USAGE)
+  }
+  if (castDir && profile !== 'snekprty') {
+    throw new Error('--cast requires --profile snekprty')
+  }
+  return { input, output, pair, profile, castDir, overwrite }
+}
+
+const { input, output, pair, profile, castDir, overwrite } = parseArgs(process.argv.slice(2))
+
+const { manifest, world, surfacesRaw, anatomyRaw, worldData, scene, resources, hashes, reference, cast } =
+  await loadBlockAssets({
+    blockDir: input,
+    profile,
+    pairDir: pair,
+    castDir,
+  })
+
+const worldTrace = trace(worldData, scene.packageHash)
+const bundled = await bundleViewer({
+  profile,
+  hashes,
+  reference,
+  cast,
 })
-const page = await readFile(join(import.meta.dirname,'index.html'))
-const style = await readFile(join(import.meta.dirname,'style.css'))
-await mkdir(output)
-await mkdir(join(output,'scene'))
-resources.set('manifest.json',manifest)
-resources.set('world.json',world)
-for (const [file,bytes] of resources) await writeFile(join(output,'scene',file),bytes,{flag:'wx'})
-await writeFile(join(output,'viewer.js'),result.outputFiles[0].contents)
-await writeFile(join(output,'style.css'),style)
-await writeFile(join(output,'world-trace.json'),JSON.stringify(proof,null,2))
-await writeFile(join(output,'index.html'),page)
-console.log('Viewer',output,scene.manifest.instances.length,'assemblies',scene.packageHash)
+
+if (overwrite) {
+  await rm(output, { recursive: true, force: true })
+  await mkdir(output, { recursive: true })
+} else {
+  await mkdir(output)
+}
+
+await mkdir(join(output, 'scene'))
+resources.set('manifest.json', manifest)
+resources.set('world.json', world)
+resources.set('surfaces.json', surfacesRaw)
+if (anatomyRaw) {
+  resources.set('anatomy.bin', anatomyRaw)
+}
+
+for (const [file, bytes] of resources) {
+  await writeFile(join(output, 'scene', file), bytes, { flag: 'wx' })
+}
+await writeFile(join(output, 'viewer.js'), bundled.js, { flag: 'wx' })
+await writeFile(join(output, 'style.css'), bundled.css, { flag: 'wx' })
+await writeFile(join(output, 'world-trace.json'), JSON.stringify(worldTrace, null, 2), { flag: 'wx' })
+await writeFile(join(output, 'index.html'), bundled.html, { flag: 'wx' })
+
+console.log('Viewer', output, profile, scene.manifest.instances.length, 'assemblies', scene.packageHash)

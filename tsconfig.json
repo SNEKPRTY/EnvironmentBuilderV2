@@ -9,5 +9,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["src", "tests", "player/src", "player/tests", "tools", "viewer"]
+  "include": ["src", "tests", "player/src", "player/tests", "tools", "viewer", "packages/studio-render/src"]
 }

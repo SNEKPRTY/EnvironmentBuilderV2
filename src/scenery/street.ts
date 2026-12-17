@@ -1,22 +1,10 @@
 import type { Piece, Point, Sector } from '../sectors.ts'
 import { Paint, type Vec3 } from './paint.ts'
+import { buildHydrant, buildStreetLamp, buildTree } from '../anatomy/street.ts'
+import { buildElevatedRail, buildRailColumn, buildSubwayTrain } from '../anatomy/transit.ts'
+import { c, extents } from './colors.ts'
 
-// Selected colours from Kerrie Lake's Resurrect 64.
-export const c = {
-  ink:0x2e222f, steel:0x3e3546, slate:0x625565, rust:0x966c6c, sand:0xab947a, plum:0x694f62,
-  grey:0x7f708a, silver:0x9babb2, chalk:0xc7dcd0, white:0xffffff,
-  wine:0x6e2727, garnet:0xb33831, red:0xea4f36, orange:0xf57d4a, lemon:0xf9c22b, amber:0xfbb954,
-  brick:0x9e4539, clay:0xcd683d, copper:0xe6904e, butter:0xfbff86,
-  pine:0x165a4c, leaf:0x239063, lime:0x91db69, iron:0x313638, dark:0x374e4a, moss:0x547e64,
-  lake:0x0b5e65, teal:0x0b8a8f, mint:0x30e1b9, sea:0x8ff8e2,
-  blue:0x323353, dusk:0x484a77, cobalt:0x4d65b4, water:0x4d9be6, sky:0x8fd3ff,
-  rose:0xa24b6f, pink:0xed8099, cream:0xfdcbb0,
-}
-
-export function extents(s:Sector) {
-  const xs=s.loop.map(p=>p[0]), zs=s.loop.map(p=>p[1])
-  return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]
-}
+export { c, extents }
 
 function inside(loop:Point[],x:number,z:number) {
   let odd=false
@@ -202,178 +190,20 @@ function bus(p:Paint,b:Piece['bounds']) {
   p.sign('ORCHARD AV',x+1.5,Y-.245,Z+.03,2.8,.22,c.white,true)
 }
 
-function column(p:Paint,b:Piece['bounds']) {
-  const [x,y,z,X,Y,Z]=b
-  p.box(x,y,z,X,Y,Z,c.dark,.18)
-  for (const i of [x,X]) for(const j of [z,Z]) {
-    p.line([i,y,j],[i,Y,j],.053,c.moss)
-    for(let h=.52;h<Y-.5;h+=.31) p.dot([i,h,j],.059,c.sand)
-  }
-  for(const h of [y+.1,y+.29,Y-.38,Y-.18]) p.box(x-.045,h,z-.045,X+.045,h+.13,Z+.045,c.iron,.125)
-  for(let i=0;i<5;i++) {
-    const sign=i%2?c.iron:c.amber
-    p.line([x,.65+i*.17,z-.01],[X,.84+i*.17,z-.01],.071,sign)
-    p.line([x,.65+i*.17,Z+.01],[X,.84+i*.17,Z+.01],.071,sign)
-  }
-  const mid=(x+X)/2, depth=(z+Z)/2
-  for(const s of [-1,1]) p.line([mid,Y-1.25,depth],[mid+s*1.3,Y-.18,depth],.112,c.dark)
-}
-
 export function streetPart(p:Paint,piece:Piece) {
-  const b=piece.bounds, [x,y,z,X,Y,Z]=b
-  const mid=(x+X)/2, depth=(z+Z)/2
-  if(piece.id.startsWith('tree-')) tree(p,piece)
-  if(piece.id==='lamp-central') {
-    p.line([mid,y,depth],[mid,Y,depth],.072,c.iron)
-    p.line([mid,y,depth],[mid,.74,depth],.144,c.dark)
-    p.line([mid,Y-.39,depth],[mid,Y+.17,depth-.53],.064,c.dark)
-    p.line([mid,Y+.17,depth-.53],[mid,Y+.17,depth-1.2],.069,c.dark)
-    p.box(mid-.16,Y,depth-1.49,mid+.16,Y+.19,depth-.86,c.moss,.126)
-    p.line([mid,Y-.035,depth-1.41],[mid,Y-.035,depth-.99],.092,c.butter)
-    p.box(mid-.77,2.68,depth-.09,mid+.77,3.09,depth+.09,c.pine,.108)
-    p.sign('ORCHARD',mid,2.9,depth-.137,1.42,.24,c.chalk)
-    p.sign('ORCHARD',mid,2.9,depth+.137,1.42,.24,c.chalk,true)
-    p.box(x,1.4,z,X,1.86,Z,c.chalk,.11)
-    for(let i=0;i<3;i++) p.line([x+.03,1.52+i*.094,z],[X-.03,1.52+i*.094,z],.022,i===2?c.garnet:c.rust)
-  }
-  if(piece.id==='hydrant') {
-    p.cylinder([mid,y,depth],[mid,Y-.08,depth],.134,c.red,.057)
-    p.dot([mid,Y-.12,depth],.135,c.garnet)
-    p.cylinder([x,y+.46,depth],[X,y+.46,depth],.09,c.garnet,.045)
-    for(const h of [.06,.22,.59]) p.ring([mid,h,depth],'y',.151,.032,c.wine)
-    for(const a of [x,X]) p.ring([a,.46,depth],'x',.102,.024,c.wine)
-    p.line([mid-.088,.25,depth-.103],[mid-.088,.55,depth-.103],.027,c.orange)
-    p.dot([mid,.46,depth-.129],.07,c.wine,[0,0,-1])
-    p.dot([mid,Y,depth],.052,c.amber)
-  }
+  const b=piece.bounds
+  if(piece.id.startsWith('tree-')) buildTree(p,piece)
+  if(piece.id==='lamp-central') buildStreetLamp(p,piece)
+  if(piece.id==='hydrant') buildHydrant(p,piece)
   if(piece.id==='grocery-produce') produce(p,b)
   if(piece.id==='bus-stop') bus(p,b)
-  if(piece.id.startsWith('column-')) column(p,b)
+  if(piece.id.startsWith('column-')) buildRailColumn(p,piece)
 }
 
 export function rail(p:Paint,sector:Sector) {
-  const [x,z,X,Z]=extents(sector),y=sector.floor
-  p.sheet([x,y,z],[0,0,Z-z],[X-x,0,0],c.iron,.23)
-  for (let i=x+.3;i<X;i+=.67) {
-    p.line([i,y-.15,z],[i,y-.15,Z],.135,c.dark)
-    p.line([i,y+.06,z+.38],[i,y+.06,Z-.38],.109,c.rust)
-  }
-  for (const depth of [z+.1,Z-.1]) {
-    p.sheet([x,y-.65,depth],[X-x,0,0],[0,.77,0],c.dark,.24)
-    for (const h of [y-.68,y+.09,y+.76]) p.line([x,h,depth],[X,h,depth],h>y+.1?.04:.084,c.moss)
-    for (let i=x;i<X-1.2;i+=1.2) {
-      p.line([i,y-.63,depth],[i,y+.76,depth],.052,c.iron)
-      p.line([i,y-.62,depth],[i+1.18,y+.1,depth],.047,c.moss)
-      p.dot([i,y-.55,depth],.066,c.rust)
-    }
-  }
-  for (const depth of [z+1.28,Z-1.28])
-    p.line([x,y+.19,depth],[X,y+.19,depth],.078,c.silver)
-  // A continuous conduit and bolted plates read from the opposing pavement.
-  for(const side of [-1,1]) {
-    const d=side<0?z-.036:Z+.036
-    p.line([x,y-.49,d],[X,y-.49,d],.061,c.steel)
-    p.line([x,y+.062,d],[X,y+.062,d],.055,c.sand)
-    for(let a=x+.56;a<X-.4;a+=3.6) {
-      p.line([a,y-.58,d],[a,y+.012,d],.102,c.slate)
-      for(const h of [-.56,-.32,-.082]) p.dot([a,y+h,d+.059*side],.065,c.sand)
-    }
-  }
+  buildElevatedRail(p,sector)
 }
 
 export function train(p:Paint,sector:Sector) {
-  const [,,,Z]=extents(sector)
-  const z=Z-2, y=sector.floor+.88, x=-8, X=12
-  p.box(x,y,z-1.42,X,y+2.46,z+1.42,c.silver,.195)
-  p.box(x+.1,y+2.42,z-1.24,X-.1,y+2.67,z+1.24,c.chalk,.28)
-  p.box(x+.3,y-.25,z-1.18,X-.3,y,z+1.18,c.iron,.28)
-  // Two separate rooftop fan packs and longitudinal cable ducts.
-  for(const a of [x+2,X-4.8]){
-    p.box(a,y+2.67,z-.82,a+2.8,y+2.89,z+.82,c.silver,.205)
-    for(const u of [a+.71,a+2.09]){
-      p.sheet([u-.47,y+2.96,z-.47],[0,0,.94],[.94,0,0],c.slate,.14)
-      p.ring([u,y+3,z],'y',.403,.045,c.steel)
-      for(let j=-2;j<=2;j++) p.line([u-.28,y+3,z+.115*j],[u+.28,y+3,z+.115*j],.032,c.grey)
-    }
-  }
-  for(const d of [-1.08,1.08]) p.line([x+.25,y+2.708,z+d],[X-.25,y+2.708,z+d],.058,c.grey)
-  for (const i of [x+1,x+2.7,X-2.7,X-1]) {
-    p.cylinder([i,y-.32,z-.87],[i,y-.32,z+.87],.31,c.ink,.13)
-  }
-  for(const end of [x,X]) {
-    const dx=(end===x?-1:1)*.128
-    p.line([end+dx,y+.78,z-1.32],[end+dx,y+.78,z+1.32],.107,c.cobalt)
-    p.line([end+dx,y+2.3,z-1.25],[end+dx,y+2.3,z+1.25],.102,c.iron)
-    for(const side of [-1,1]) {
-      const a=z+side*.85
-      p.sheet([end+dx,y+1.2,a-.3],[0,.91,0],[0,0,.6],c.blue,.095)
-      p.line([end+dx*1.3,y+1.77,a-.25],[end+dx*1.3,y+1.92,a+.25],.038,c.sky)
-      p.ring([end+dx,y+.48,a],'x',.158,.044,c.iron)
-      p.dot([end+dx,y+.48,a],.12,end===x?c.red:c.butter)
-      p.dot([end+dx*1.2,y+2.31,a],.067,c.red)
-    }
-    p.box(end-.09,y+.4,z-.35,end+.09,y+2.24,z+.35,c.dark,.12)
-  }
-  for (const side of [-1,1]) {
-    const depth=z+side*1.42
-    for(const h of [.25,.4,.55]) p.line([x,y+h,depth+.082*side],[X,y+h,depth+.082*side],.048,c.grey)
-    p.line([x,y+.78,depth+.044*side],[X,y+.78,depth+.044*side],.116,c.cobalt)
-    p.line([x,y+2.3,depth+.109*side],[X,y+2.3,depth+.109*side],.085,c.dark)
-    p.line([x,y+2.5,depth+.035*side],[X,y+2.5,depth+.035*side],.085,c.silver)
-    for (let i=0;i<12;i++) {
-      const a=x+.27+i*1.63
-      const pt=(dx:number,h:number,offset:number):Vec3=>[a+dx,y+h,depth+offset*side]
-      const door=i%3===1
-      if(door) {
-        p.sheet(pt(0,.04,.06),[1.38,0,0],[0,2.14,0],c.grey,.122)
-        for(const k of [.04,.69,1.34]) p.line(pt(k,.06,.176),pt(k,2.17,.176),.028,c.steel)
-        p.line(pt(.04,.07,.168),pt(1.34,.07,.168),.041,c.amber)
-        for(const k of [.48,.84]) p.dot(pt(k,.92,.187),.062,c.lemon)
-      }
-      for(const j of door?[0,.7]:[0]) {
-        const w=door?.46:1.21
-        p.sheet(pt(.1+j,1.07,.11),[w,0,0],[0,.92,0],c.blue,.108)
-        p.sheet(pt(.15+j,1.2,.14),[w-.1,0,0],[0,.65,0],i%4===0?c.amber:c.dusk,.096)
-        p.line(pt(.13+j,1.72,.18),pt(j+w,1.83,.18),.033,c.sky)
-        if (!door) {
-          p.line(pt(.14,1.94,.18),pt(1.24,1.94,.18),.032,i%4===0?c.butter:c.silver)
-          p.line(pt(.19,1.23,.19),pt(.51,1.82,.19),.046,i%4===0?c.copper:c.cobalt)
-          p.line(pt(.35,1.32,.19),pt(.62,1.82,.19),.023,i%4===0?c.butter:c.sky)
-        }
-      }
-    }
-    const mid=(x+X)/2
-    p.sheet([mid-1.42,y+1.42,depth+.207*side],[0,.61,0],[2.84,0,0],c.ink,.093)
-    p.sign('QUEENS',mid+.31*side,y+1.73,depth+.254*side,2,.345,c.amber,side===1)
-    p.dot([mid-1.008*side,y+1.73,depth+.24*side],.253,c.orange)
-    p.sign('M',mid-1.008*side,y+1.73,depth+.29*side,.28,.32,c.white,side===1)
-  }
-}
-
-function tree(p:Paint,piece:Piece) {
-  const [x,y,z,X,Y,Z]=piece.bounds, a=(x+X)/2,b=(z+Z)/2
-  p.box(x,y,z,X,y+.2,Z,c.dark,.12)
-  p.box(x+.08,y+.2,z+.08,X-.08,y+.23,Z-.08,c.plum,.12)
-  p.line([a,y+.22,b],[a+.065,Y,b],.148,c.plum)
-  p.line([a-.078,y+.22,b-.065],[a-.024,Y,b-.067],.068,c.rust)
-  for(let i=0;i<8;i++) {
-    const t=Math.PI*i/4, r=1.06+p.random()*.42
-    const end:Vec3=[a+Math.cos(t)*r*.68,Y+1.03+p.random()*.37,b+.49*Math.sin(t)*r]
-    p.line([a+.065,Y-.33+p.random()*.41,b],end,.061,c.plum)
-    const crown:Vec3=[a+Math.cos(t)*r,end[1]+.34,b+Math.sin(t)*r*.79]
-    for(let j=0;j<63;j++) {
-      const angle=p.random()*Math.PI*2
-      const h=p.random()*2-1, radius=Math.sqrt(1-h*h)*(.48+p.random()*.49)
-      const nx=Math.cos(angle),nz=Math.sin(angle)
-      const light=h+.28*nx-.6*nz+.41*p.random()
-      p.dot([crown[0]+nx*radius,crown[1]+h*.91,crown[2]+nz*radius],.19+p.random()*.19,
-        light<-.28?c.dark:light<.61?c.pine:light<1.28?c.leaf:c.lime,
-        [nx*Math.sqrt(1-h*h),h,nz*Math.sqrt(1-h*h)])
-      if(j%3===0) {
-        const r=radius+.24,k=h*.97+.062
-        p.dot([crown[0]+nx*r,crown[1]+k,crown[2]+nz*r],.093,
-          light<0?c.pine:light<.42?c.leaf:light<1.49?c.lime:c.butter)
-      }
-    }
-  }
+  buildSubwayTrain(p,sector)
 }

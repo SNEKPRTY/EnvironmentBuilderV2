@@ -7,6 +7,7 @@
   <title>Orchard Avenue · Block inspector</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <!--INSPECTOR_STYLE-->
   <script type="module" src="viewer.js"></script>
 </head>
 <body>
@@ -22,13 +23,17 @@
     <nav id="cameras" aria-label="Camera presets"></nav>
     <div class="screen">
       <canvas id="view" width="512" height="288" aria-label="Orbit the 3D block or use arrow keys to turn" tabindex="0"></canvas>
+      <canvas id="hybrid-view" aria-hidden="true" hidden></canvas>
       <div class="hud"><span id="view-name"></span><span id="time">00:00</span></div>
     </div>
     <div class="controls">
       <button id="pause" type="button">Pause</button>
       <button id="reframe" type="button">Recenter</button>
-      <label class="light">Light <select id="light"><option>Day</option><option>Dusk</option><option>Rain</option><option>Fog</option></select></label>
+      <button id="hybrid" type="button" aria-pressed="false" aria-describedby="hybrid-status" title="Toggle CRT/LCD reconstruction with faint persistence during playback">Hybrid</button>
+      <span id="hybrid-status" role="status"></span>
+      <label class="light">Light <select id="light"><option>Day</option><option>Dusk</option><option>Night</option><option>Rain</option><option>Fog</option></select></label>
       <label id="actor-control" hidden><input id="actor" type="checkbox" checked> Actor <span id="actor-size"></span></label>
+      <!--STUDIO_BEGIN--><button id="pin-btn" type="button">Pin note (N)</button><!--STUDIO_END-->
       <span class="hint" id="hint">Drag to orbit · Scroll to zoom</span>
     </div>
   </section>
@@ -45,6 +50,7 @@
       <div><dt>Assemblies</dt><dd id="groups">—</dd></div><div><dt>Openings</dt><dd id="links">—</dd></div></dl>
       <p id="connections"></p>
     </section>
+    <!--STUDIO_BEGIN--><section class="inspector-panel"><div id="inspector"></div></section><!--STUDIO_END-->
   </aside>
   <section class="proof">
     <div><h2>Service passage</h2><p id="route">Checking route…</p></div>

@@ -1,3 +1,4 @@
+import { usesOrchard } from './scene.ts'
 import type {Assembly} from './scenery/paint.ts'
 import type {Block} from './sectors.ts'
 import {createHash} from 'node:crypto'
@@ -17,7 +18,8 @@ export function pack(block:Block, assemblies:Assembly[]){
     throw Error('Invalid channels in '+id)
   // weather() translates the carriage across [-28,56) metres, then wraps.
   // A receiver can cull whole regions before applying that presentation motion.
-  const left=id==='train'?-28:0,right=id==='train'?56:0
+  const train=usesOrchard(block)&&id==='train'
+  const left=train?-28:0,right=train?56:0
   for(let i=0;i<count;i++){
    const j=3*i,r=radii[i]
    if(!(Math.abs(Math.hypot(normals[j],normals[j+1],normals[j+2])-1)<.01))throw Error('Invalid normal on '+id+' '+i)

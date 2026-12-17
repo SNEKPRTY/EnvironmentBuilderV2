@@ -1,8 +1,37 @@
+import type { ScenePreset } from './scene.ts'
 import { createHash } from 'node:crypto'
 
 export type Point = [number, number] // X, Z, metres
 export type Bounds = [number, number, number, number, number, number]
+export interface SurfaceStyle {
+  material: string
+  tint?: number
+  scale?: number
+  panU?: number
+  panV?: number
+  peg?: 'top' | 'bottom'
+  condition?: 'pristine' | 'weathered' | 'worn'
+  atlas?: 'residual' | 'rgb'
+  signKey?: string
+  emissive?: number
+  masked?: boolean
+  opacity?: number
+}
+export interface SectorEffector {
+  kind: 'train_track' | 'wash_cycle' | 'door_slide' | 'light_spill' | 'lamp_flicker' | 'shelter_roof' | 'breakable_bay'
+  target?: string
+  params?: Record<string, number | string>
+}
+export interface SectorLight {
+  /** X/Z from loop[0], Y above the local floor, in metres. */
+  offset: [number, number, number]
+  color: number
+  radius: number
+  intensity: number
+  coneDown?: number
+}
 export interface Sector {
+  lights?: SectorLight[]
   id: string
   region: string
   kind: string
@@ -11,8 +40,14 @@ export interface Sector {
   floor: number
   slope?: Point
   ceiling: number
+  ceilingSlope?: Point
   material: string
   walkable: boolean
+  layer?: number
+  floorSurface?: SurfaceStyle
+  ceilingSurface?: SurfaceStyle
+  wallSurface?: SurfaceStyle
+  effectors?: SectorEffector[]
 }
 interface Span { id: string, a: Point, b: Point }
 interface Opening extends Span {
@@ -22,9 +57,23 @@ interface Opening extends Span {
   sill?: number
   height?: number
   piece?: string
+  upperSurface?: SurfaceStyle
+  lowerSurface?: SurfaceStyle
+  midSurface?: SurfaceStyle
+  masked?: boolean
 }
 export interface Portal extends Opening { bottom: number, top: number }
-export interface Wall extends Span { sector: string, portal?: string, above?: string[] }
+export interface Wall extends Span {
+  sector: string
+  portal?: string
+  above?: string[]
+  surface?: SurfaceStyle
+  upperSurface?: SurfaceStyle
+  lowerSurface?: SurfaceStyle
+  midSurface?: SurfaceStyle
+  segmentIndex?: number
+  layer?: number
+}
 export interface Piece {
   id: string
   region: string
@@ -36,6 +85,7 @@ export interface Piece {
   cells?: Bounds[]
 }
 export interface Plan {
+  preset?: ScenePreset
   version: '1.0'
   id: string
   seed: number
@@ -48,6 +98,7 @@ export interface Plan {
 }
 export interface Region { id: string, bounds: Bounds, dependencies: string[] }
 export interface Block {
+  preset?: ScenePreset
   id: string
   version: '1.0'
   seed: number
@@ -82,7 +133,61 @@ function inside(loop: Point[], p: Point) {
 function floor(s: Sector, [x,z]: Point) {
   return s.floor + (s.slope ? s.slope[0]*(x-s.loop[0][0]) + s.slope[1]*(z-s.loop[0][1]) : 0)
 }
+const VALID_MATERIALS = new Set([
+  'brick', 'concrete', 'asphalt', 'stucco', 'tile', 'wood', 'timber', 'plaster', 'steel', 'shutter', 'canvas', 'glass', 'fabric',
+])
+const VALID_SIGN_KEYS = new Set(['sign-grocery', 'sign-laundry', 'sign-shops', 'sign-posters'])
+const VALID_EFFECTORS = new Set([
+  'train_track', 'wash_cycle', 'door_slide', 'light_spill', 'lamp_flicker', 'shelter_roof', 'breakable_bay',
+])
+
+function checkSurfaceStyle(owner: string, style?: SurfaceStyle) {
+  if (!style) return
+  if (!VALID_MATERIALS.has(style.material)) throw new Error(owner + ' unknown surface material ' + style.material)
+  if (style.scale !== undefined && (!Number.isFinite(style.scale) || style.scale < 0.1 || style.scale > 4)) {
+    throw new Error(owner + ' surface scale must be between 0.1 and 4')
+  }
+  if (style.opacity !== undefined && (!Number.isFinite(style.opacity) || style.opacity <= 0 || style.opacity > 1)) {
+    throw new Error(owner + ' surface opacity must be in (0, 1]')
+  }
+  for (const [k, v] of [['panU', style.panU], ['panV', style.panV], ['emissive', style.emissive], ['tint', style.tint]] as const) {
+    if (v !== undefined && !Number.isFinite(v)) throw new Error(owner + ' invalid surface ' + k)
+  }
+  if (style.peg !== undefined && style.peg !== 'top' && style.peg !== 'bottom') {
+    throw new Error(owner + ' invalid surface peg ' + String(style.peg))
+  }
+  if (style.condition !== undefined && !['pristine', 'weathered', 'worn'].includes(style.condition)) {
+    throw new Error(owner + ' invalid surface condition ' + String(style.condition))
+  }
+  if (style.atlas !== undefined && style.atlas !== 'residual' && style.atlas !== 'rgb') {
+    throw new Error(owner + ' invalid surface atlas ' + String(style.atlas))
+  }
+  if (style.signKey !== undefined && !VALID_SIGN_KEYS.has(style.signKey)) {
+    throw new Error(owner + ' unknown signKey ' + style.signKey)
+  }
+}
+
 function checkGeometry(s: Sector) {
+  if (!VALID_MATERIALS.has(s.material)) throw new Error(s.id + ' unknown sector material ' + s.material)
+  checkSurfaceStyle(s.id, s.floorSurface)
+  checkSurfaceStyle(s.id, s.ceilingSurface)
+  checkSurfaceStyle(s.id, s.wallSurface)
+  if (s.lights !== undefined) {
+    if (!Array.isArray(s.lights)) throw new Error(s.id + ' lights must be an array')
+    for (const light of s.lights) {
+      if (!light || !Array.isArray(light.offset) || light.offset.length !== 3 || !light.offset.every(Number.isFinite) ||
+          !Number.isInteger(light.color) || light.color < 0 || light.color > 0xffffff ||
+          !Number.isFinite(light.radius) || light.radius <= 0 || !Number.isFinite(light.intensity) || light.intensity < 0 ||
+          (light.coneDown !== undefined && (!Number.isFinite(light.coneDown) || light.coneDown < 0 || light.coneDown > 1))) {
+        throw new Error(s.id + ' invalid light offset, color, radius, intensity or coneDown')
+      }
+    }
+  }
+  if (s.effectors) {
+    for (const eff of s.effectors) {
+      if (!VALID_EFFECTORS.has(eff.kind)) throw new Error(s.id + ' unknown effector ' + eff.kind)
+    }
+  }
   const loops = [s.loop, ...s.holes ?? []]
   const segments = loops.flatMap((loop, j) => {
     if (loop.length < 3 || loop.some(p => p.length !== 2 || !p.every(Number.isFinite))) {
@@ -200,6 +305,9 @@ function makePortal(link: Opening, sectors: Map<string,Sector>, parts: Map<strin
   if (kind !== 'window' && (top-bottom < 2-eps || bottom-Math.min(...heights) > 0.22+eps)) {
     fail('adjust step to 0.22 m or less and head clearance to at least 2 m')
   }
+  checkSurfaceStyle(link.id, link.upperSurface)
+  checkSurfaceStyle(link.id, link.lowerSurface)
+  checkSurfaceStyle(link.id, link.midSurface)
   const portal = { ...link, bottom, top }
   checkPart(portal,source,target,parts)
   return portal
@@ -224,7 +332,15 @@ function wallsFor(sectors: Sector[], portals: Portal[]) {
           throw new Error(s.id + ' separate overlapping openings near ' + links[0].id)
         }
         const wall: Wall = {id:s.id+'-w'+i+'-'+part++, sector:s.id, a:p, b:q}
-        if (links.length) wall.portal = links[0].id
+        if (s.layer !== undefined) wall.layer = s.layer
+        wall.segmentIndex = i
+        if (s.wallSurface) wall.surface = s.wallSurface
+        if (links.length) {
+          wall.portal = links[0].id
+          if (links[0].upperSurface) wall.upperSurface = links[0].upperSurface
+          if (links[0].lowerSurface) wall.lowerSurface = links[0].lowerSurface
+          if (links[0].midSurface) wall.midSurface = links[0].midSurface
+        }
         if (links.length>1) wall.above = links.slice(1).map(link=>link.id)
         walls.push(wall)
       }
@@ -322,6 +438,8 @@ export function compileBlock(source: Plan): Block {
       throw new Error(part.id + ' in ' + part.region + ' must belong to exactly one opening')
     }
   }
-  const data = { version:plan.version, id:plan.id, seed:plan.seed, sectors, pieces, portals, walls, routes, regions }
+  const preset = plan.preset ?? 'sectors'
+  if (preset !== 'sectors' && preset !== 'orchard') throw new Error('Unknown scene preset ' + preset)
+  const data = { version:plan.version, preset, id:plan.id, seed:plan.seed, sectors, pieces, portals, walls, routes, regions }
   return { ...data, revision:createHash('sha256').update(JSON.stringify(data)).digest('hex') }
 }
